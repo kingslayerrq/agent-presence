@@ -1,20 +1,26 @@
 // Runs the real program the way an agent does, against a pretend Discord, and
-// clicks through the settings page in a hidden Edge. Nothing reaches a real
+// clicks through the settings page in a browser without a window. Nothing reaches a real
 // Discord profile, and your own settings are not touched.
 //
 //   node crates/presence/tests/whole.mjs <agent-presence.exe> [screenshot folder]
 import assert from "node:assert/strict";
 import { spawn, spawnSync } from "node:child_process";
-import { appendFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { appendFileSync, existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:net";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 
 const [program, pictures] = process.argv.slice(2);
+/**
+ * A browser that has no window or tab strip. Windows lists Edge's tabs in
+ * Alt-Tab, and after runs with a hidden Edge, dead tabs seemed to stay there.
+ * To get this one:
+ *   npx @puppeteer/browsers install chrome-headless-shell@stable --path "$HOME/.cache/puppeteer"
+ */
+const BROWSER = process.env.HEADLESS_SHELL ?? newestHeadlessShell();
 const home = mkdtempSync(join(tmpdir(), "agent-presence-"));
 const pipe = `\\\\.\\pipe\\agent-presence-test-${process.pid}`;
 const PORT = 9337;
-const EDGE = "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe";
 const addressFile = join(home, "address");
 const record = join(home, "record.jsonl");
 const env = {
@@ -109,15 +115,40 @@ async function askForSettings() {
   return until("the settings open", () => existsSync(addressFile) && readFileSync(addressFile, "utf8"));
 }
 
-let edge;
+function newestHeadlessShell() {
+  const folder = join(homedir(), ".cache", "puppeteer", "chrome-headless-shell");
+  const versions = existsSync(folder) ? readdirSync(folder) : [];
+  const newest = versions.sort((a, b) => a.localeCompare(b, "en", { numeric: true })).at(-1);
+  assert.ok(newest, "chrome-headless-shell is missing. The top of whole.mjs says how to get it.");
+  return join(folder, newest, "chrome-headless-shell-win64", "chrome-headless-shell.exe");
+}
+
+let browser;
+/** Asks the browser to close, so that everything it started closes too. */
+async function closeBrowser() {
+  if (!browser) return;
+  const gone = new Promise((done) => browser.once("exit", done));
+  try {
+    const { webSocketDebuggerUrl } = await (await fetch(`http://127.0.0.1:${PORT}/json/version`)).json();
+    const socket = new WebSocket(webSocketDebuggerUrl);
+    await new Promise((done, fail) => {
+      socket.addEventListener("open", done);
+      socket.addEventListener("error", fail);
+    });
+    socket.send(JSON.stringify({ id: 1, method: "Browser.close" }));
+  } catch {
+    browser.kill();
+  }
+  await Promise.race([gone, pause(5000).then(() => browser.kill())]);
+}
+
 /** Opens the settings page and returns ways to use it. */
 async function openPage(address) {
-  edge ??= spawn(
-    EDGE,
+  browser ??= spawn(
+    BROWSER,
     [
-      "--headless=new",
       `--remote-debugging-port=${PORT}`,
-      `--user-data-dir=${join(home, "edge")}`,
+      `--user-data-dir=${join(home, "browser")}`,
       "--window-size=1000,760",
       "--no-first-run",
       "about:blank",
@@ -298,7 +329,7 @@ try {
   console.error(why);
 } finally {
   quit();
-  edge?.kill();
+  await closeBrowser();
   closeDiscord();
   await pause(1500);
   rmSync(home, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });

@@ -72,7 +72,7 @@ cargo build --release -p agent-presence
 node crates/presence/tests/whole.mjs target/release/agent-presence.exe
 ```
 
-Then copy the program to `plugin/program`. The last command runs everything against a pretend Discord and needs Node and Microsoft Edge. [docs/design.md](docs/design.md) explains how it works.
+Then copy the program to `plugin/program`. The last command runs everything against a pretend Discord and needs Node and `chrome-headless-shell`; the top of the file says how to get it. [docs/design.md](docs/design.md) explains how it works.
 
 ## Credits
 
