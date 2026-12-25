@@ -1,0 +1,15 @@
+{
+  "name": "agent-presence",
+  "description": "Discord Rich Presence for coding agents.",
+  "owner": {
+    "name": "kingslayerrq",
+    "url": "https://github.com/kingslayerrq"
+  },
+  "plugins": [
+    {
+      "name": "agent-presence",
+      "source": "./plugin",
+      "description": "Shows what your coding agent is doing on your Discord profile. Windows only."
+    }
+  ]
+}

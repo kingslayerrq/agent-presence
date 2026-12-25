@@ -1,0 +1,20 @@
+{
+  "name": "agent-presence",
+  "interface": {
+    "displayName": "Agent Presence"
+  },
+  "plugins": [
+    {
+      "name": "agent-presence",
+      "source": {
+        "source": "local",
+        "path": "./plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

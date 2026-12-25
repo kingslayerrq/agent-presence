@@ -1,0 +1,26 @@
+[package]
+name = "agent-presence"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+getrandom = { version = "0.3", features = ["std"] }
+httparse = "1"
+presence-core.workspace = true
+presence-discord.workspace = true
+presence-hook.workspace = true
+presence-link = { workspace = true, features = ["listener"] }
+presence-signals.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio = { workspace = true, features = ["io-util", "macros", "net", "rt", "sync", "time"] }
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.62", features = ["Win32_Security", "Win32_System_Threading", "Win32_UI_Shell", "Win32_UI_WindowsAndMessaging"] }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["rt-multi-thread"] }

@@ -1,0 +1,36 @@
+[workspace]
+resolver = "3"
+members = ["crates/core", "crates/discord", "crates/hook", "crates/link", "crates/presence", "crates/signals"]
+
+[workspace.package]
+version = "0.2.0"
+edition = "2024"
+license = "MIT"
+repository = "https://github.com/kingslayerrq/agent-presence"
+publish = false
+rust-version = "1.101"
+
+[workspace.dependencies]
+presence-core = { path = "crates/core" }
+presence-discord = { path = "crates/discord" }
+presence-signals = { path = "crates/signals" }
+presence-hook = { path = "crates/hook" }
+presence-link = { path = "crates/link" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tokio = "1"
+
+# It runs on every tool call, so it is built to start fast.
+[profile.release]
+trim-paths = "all"
+lto = true
+codegen-units = 1
+strip = true
+
+# As good as a release for trying things out, and much quicker to build.
+[profile.try]
+inherits = "release"
+lto = false
+strip = false
+codegen-units = 16
+incremental = true

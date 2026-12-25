@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="color-scheme" content="light dark" />
+    <title>Agent Presence</title>
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="app.js"></script>
+  </head>
+  <body>
+    <aside>
+      <p class="caption" id="caption">Your card</p>
+      <article class="card" aria-label="Preview of your Discord card">
+        <p class="playing">Playing</p>
+        <div class="art">
+          <img id="large" alt="" />
+          <img id="small" alt="" />
+        </div>
+        <div class="words">
+          <p id="name"></p>
+          <p id="details"></p>
+          <p id="state"></p>
+          <p id="timer"></p>
+        </div>
+      </article>
+      <label class="row share">
+        <span>Show on Discord</span>
+        <input type="checkbox" role="switch" id="share" />
+      </label>
+      <p id="status" role="status"></p>
+      <div class="pause" id="pause">
+        <button type="button" data-minutes="30">Pause 30 min</button>
+        <button type="button" data-minutes="120">Pause 2 hours</button>
+        <button type="button" data-minutes="0">Resume</button>
+      </div>
+      <p id="failure" role="alert"></p>
+    </aside>
+    <main>
+      <section>
+        <h2>When several agents run</h2>
+        <div id="mode"></div>
+      </section>
+      <section>
+        <h2>Details on the card</h2>
+        <p class="hint">Anyone who can see your Discord activity can read these.</p>
+        <div id="show"></div>
+      </section>
+      <section>
+        <h2>Projects</h2>
+        <p class="hint" id="no-projects">Projects appear here once an agent works in them.</p>
+        <div id="projects"></div>
+      </section>
+      <section>
+        <h2>What you're doing</h2>
+        <p class="hint">Change the text, or switch one off to show something more general.</p>
+        <div id="yours"></div>
+        <h2>What the agent is doing</h2>
+        <div id="theirs"></div>
+      </section>
+      <details>
+        <summary>Advanced</summary>
+        <h2>Card lines</h2>
+        <p class="hint">
+          Words in {braces} are filled in. Anything in [square brackets] disappears when a value
+          inside it is empty. You can use: <span id="variables"></span>
+        </p>
+        <div id="lines"></div>
+        <h2>Agent pictures</h2>
+        <p class="hint">Paste an https link to use a picture of your own.</p>
+        <div id="pictures"></div>
+        <h2>Discord application</h2>
+        <p class="hint">Leave this empty unless you made an application of your own.</p>
+        <div id="application"></div>
+      </details>
+    </main>
+  </body>
+</html>
