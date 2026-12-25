@@ -19,15 +19,6 @@ pub fn claude(transcript: &Path) -> Option<String> {
     unless_from_prompt(title, transcript)
 }
 
-/// Codex keeps thread names in an index. Its database also has a `title`, but
-/// that is usually the first prompt word for word.
-pub fn codex(index: &Path, session: &str, transcript: &Path) -> Option<String> {
-    let title = last_record(index, |record| {
-        (record["id"] == session).then(|| record["thread_name"].as_str())?
-    })?;
-    unless_from_prompt(title, transcript)
-}
-
 fn last_record(path: &Path, pick: impl Fn(&Value) -> Option<&str>) -> Option<String> {
     let mut file = File::open(path).ok()?;
     let length = file.metadata().ok()?.len();
@@ -38,7 +29,7 @@ fn last_record(path: &Path, pick: impl Fn(&Value) -> Option<&str>) -> Option<Str
     String::from_utf8_lossy(&bytes)
         .lines()
         .rev()
-        .filter(|line| line.contains("itle\"") || line.contains("thread_name"))
+        .filter(|line| line.contains("itle\""))
         .filter_map(|line| serde_json::from_str::<Value>(line).ok())
         .find_map(|record| pick(&record).map(str::to_owned))
         .filter(|title| !title.trim().is_empty())
@@ -62,12 +53,10 @@ pub fn unless_from_prompt(title: String, transcript: &Path) -> Option<String> {
         let Ok(record) = serde_json::from_str::<Value>(line) else {
             continue;
         };
-        let Some(message) = [&record["message"], &record["payload"]]
-            .into_iter()
-            .find(|m| m["role"] == "user")
-        else {
+        let message = &record["message"];
+        if message["role"] != "user" {
             continue;
-        };
+        }
         let said = match &message["content"] {
             Value::String(text) => text.clone(),
             Value::Array(parts) => parts

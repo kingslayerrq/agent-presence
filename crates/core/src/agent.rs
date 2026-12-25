@@ -4,7 +4,6 @@ use serde::{Deserialize, Serialize};
 #[serde(rename_all = "kebab-case")]
 pub enum Agent {
     Claude,
-    Codex,
     Copilot,
     Cursor,
     Grok,
@@ -12,9 +11,8 @@ pub enum Agent {
 }
 
 impl Agent {
-    pub const ALL: [Agent; 6] = [
+    pub const ALL: [Agent; 5] = [
         Agent::Claude,
-        Agent::Codex,
         Agent::Copilot,
         Agent::Cursor,
         Agent::Grok,
@@ -24,7 +22,6 @@ impl Agent {
     pub fn name(self) -> &'static str {
         match self {
             Agent::Claude => "Claude Code",
-            Agent::Codex => "Codex",
             Agent::Copilot => "GitHub Copilot",
             Agent::Cursor => "Cursor",
             Agent::Grok => "Grok Build",
@@ -36,7 +33,6 @@ impl Agent {
     pub fn nickname(self) -> &'static str {
         match self {
             Agent::Claude => "Claude",
-            Agent::Codex => "Codex",
             Agent::Copilot => "Copilot",
             Agent::Cursor => "Cursor",
             Agent::Grok => "Grok",
@@ -49,7 +45,6 @@ impl Agent {
     pub fn picture(self) -> String {
         let name = match self {
             Agent::Claude => "claude",
-            Agent::Codex => "codex",
             Agent::Copilot => "copilot",
             Agent::Cursor => "cursor",
             Agent::Grok => "grok",

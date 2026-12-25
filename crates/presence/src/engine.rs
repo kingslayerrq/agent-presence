@@ -198,7 +198,6 @@ impl Known {
         let edit = classify_tool("Edit", Some("main.rs"), None);
         let mut sessions = Sessions::default();
         for (agent, model, kind) in [
-            (Agent::Codex, "gpt-6.3-astra", EventKind::PromptSubmitted),
             (Agent::Claude, "claude-opus-5-6", EventKind::PromptSubmitted),
             (
                 Agent::Claude,
@@ -278,7 +277,7 @@ pub fn facts() -> Facts {
             .collect()
     };
     Facts {
-        agents: [Agent::Claude, Agent::Codex]
+        agents: [Agent::Claude]
             .map(|id| Named {
                 id,
                 name: id.name(),

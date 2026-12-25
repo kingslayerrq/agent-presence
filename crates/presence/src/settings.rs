@@ -145,6 +145,23 @@ mod tests {
     }
 
     #[test]
+    fn a_picture_for_a_dropped_agent_costs_nothing_else() {
+        let folder = folder("dropped");
+        fs::create_dir_all(&folder).unwrap();
+        let links =
+            r#"{ "claude": "https://a.example/c.png", "codex": "https://a.example/x.png" }"#;
+        let text = format!(r#"{{ "share": true, "card": {{ "pictures": {links} }} }}"#);
+        fs::write(folder.join("settings.json"), text).unwrap();
+        let settings = Settings::load(&folder).unwrap();
+        assert!(settings.share);
+        assert_eq!(
+            settings.card.pictures.into_keys().collect::<Vec<_>>(),
+            [Agent::Claude]
+        );
+        fs::remove_dir_all(folder).unwrap();
+    }
+
+    #[test]
     fn values_that_cannot_work_are_dropped() {
         let mut settings = Settings {
             application: Some(" 123 ".into()),
@@ -152,7 +169,7 @@ mod tests {
         };
         settings.card.pictures = [
             (Agent::Claude, "file:///secret.png".into()),
-            (Agent::Codex, "https://example.com/a.png".into()),
+            (Agent::Copilot, "https://example.com/a.png".into()),
         ]
         .into();
         let mut tidy = settings.tidy();

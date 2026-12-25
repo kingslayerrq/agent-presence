@@ -14,7 +14,6 @@ use presence_core::Agent;
 pub fn agent_named(name: &str) -> Option<Agent> {
     match name {
         "claude" => Some(Agent::Claude),
-        "codex" => Some(Agent::Codex),
         _ => None,
     }
 }

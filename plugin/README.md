@@ -38,6 +38,6 @@ The program is written in Rust. Its source and how to build it are in the [repos
 
 ## Help and privacy
 
-[Report a problem](https://github.com/kingslayerrq/agent-presence/issues) · [Privacy](https://github.com/kingslayerrq/agent-presence/blob/main/PRIVACY.md) · [Codex, all settings, and removal](https://github.com/kingslayerrq/agent-presence#readme)
+[Report a problem](https://github.com/kingslayerrq/agent-presence/issues) · [Privacy](https://github.com/kingslayerrq/agent-presence/blob/main/PRIVACY.md) · [All settings, and removal](https://github.com/kingslayerrq/agent-presence#readme)
 
-Not made or endorsed by Anthropic, OpenAI or Discord.
+Not made or endorsed by Anthropic or Discord.

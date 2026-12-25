@@ -1,6 +1,8 @@
 use std::collections::BTreeMap;
 
-use serde::{Deserialize, Serialize};
+use serde::de::IntoDeserializer;
+use serde::de::value::{Error as Unknown, StrDeserializer};
+use serde::{Deserialize, Deserializer, Serialize};
 
 use crate::{Activity, Agent, Behaviour, Context};
 
@@ -15,12 +17,27 @@ pub struct Config {
     pub projects: BTreeMap<String, ProjectRule>,
     pub behaviours: BTreeMap<Behaviour, BehaviourRule>,
     /// Web links that replace an agent's usual picture.
+    #[serde(deserialize_with = "known_agents")]
     pub pictures: BTreeMap<Agent, String>,
     /// How long without input before you count as away.
     pub away_after_secs: u64,
     /// How long a quiet session stays on the card.
     pub hide_after_secs: u64,
     pub rotate_every_secs: u64,
+}
+
+/// A picture for an agent that is no longer supported must not cost the person
+/// the rest of their settings.
+fn known_agents<'de, D: Deserializer<'de>>(input: D) -> Result<BTreeMap<Agent, String>, D::Error> {
+    let all = BTreeMap::<String, String>::deserialize(input)?;
+    let agent = |name: &str| {
+        let name: StrDeserializer<Unknown> = name.into_deserializer();
+        Agent::deserialize(name).ok()
+    };
+    Ok(all
+        .into_iter()
+        .filter_map(|(name, link)| Some((agent(&name)?, link)))
+        .collect())
 }
 
 impl Default for Config {

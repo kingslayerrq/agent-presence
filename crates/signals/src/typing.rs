@@ -120,7 +120,7 @@ mod tests {
         assert!(!heard.contains(&true));
 
         let mut samples = vec![(CLAUDE, "key"); 6];
-        samples.extend([(Some(Agent::Codex), ""); 1]);
+        samples.extend([(Some(Agent::Cursor), ""); 1]);
         let heard = play(&mut Typing::default(), 10_000, &samples);
         assert_eq!(heard[5..], [true, false]);
     }

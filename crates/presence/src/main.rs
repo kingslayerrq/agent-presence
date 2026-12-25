@@ -22,7 +22,7 @@ use std::{env, io, thread};
 use presence_core::EventKind;
 use presence_link::{Message, pipe_name, send};
 
-/// Codex allows its last hooks one second.
+/// Agents allow the last hooks of a session very little time.
 const HOOK_LIMIT: Duration = Duration::from_millis(800);
 /// The first hook of the day also starts the helper. The agent does not wait
 /// for it: that hook runs in the background.

@@ -123,27 +123,6 @@ fn claude_titles_come_from_the_transcript() {
 }
 
 #[test]
-fn codex_titles_come_from_the_index() {
-    let f = Folder::new();
-    let index = f.lines(
-        "session_index.jsonl",
-        &[
-            json!({ "id": "a", "thread_name": "Old" }),
-            json!({ "id": "a", "thread_name": "Repair sign-in" }),
-            json!({ "id": "b", "thread_name": "Another" }),
-        ],
-    );
-    let said = json!({ "type": "response_item", "payload": {
-        "type": "message", "role": "user",
-        "content": [{ "type": "input_text", "text": "please sort out the login page" }]
-    }});
-    let transcript = f.lines("rollout.jsonl", &[said]);
-    let found = title::codex(&index, "a", &transcript);
-    assert_eq!(found.as_deref(), Some("Repair sign-in"));
-    assert_eq!(title::codex(&index, "c", &transcript), None);
-}
-
-#[test]
 fn a_title_may_share_a_phrase_with_the_prompt() {
     let f = Folder::new();
     let prompt = "So I have been thinking that we could sort out the login page some time soon";

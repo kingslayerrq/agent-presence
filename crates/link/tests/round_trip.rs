@@ -16,7 +16,7 @@ fn pipe(test: &str) -> String {
 fn news(session: &str) -> Message {
     Message::News(Box::new(News {
         event: Event {
-            agent: Agent::Codex,
+            agent: Agent::Claude,
             session: session.to_owned(),
             at: 1,
             kind: EventKind::PromptSubmitted,

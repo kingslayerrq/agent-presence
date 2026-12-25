@@ -70,19 +70,6 @@ fn branch(git_dir: &Path) -> Option<String> {
         .map(str::to_owned)
 }
 
-/// Codex tidies its memories in sessions of its own, in a folder such as
-/// `memories_v2`. They run hooks like any other session, but nobody asked for
-/// them.
-pub fn is_codex_memory_job(cwd: &Path, codex_folder: &Path) -> bool {
-    let (Ok(cwd), Ok(codex)) = (fs::canonicalize(cwd), fs::canonicalize(codex_folder)) else {
-        return false;
-    };
-    cwd.strip_prefix(codex)
-        .ok()
-        .and_then(|inside| inside.components().next())
-        .is_some_and(|first| first.as_os_str().to_string_lossy().starts_with("memories"))
-}
-
 fn same(a: &Path, b: &Path) -> bool {
     match (fs::canonicalize(a), fs::canonicalize(b)) {
         (Ok(a), Ok(b)) => a == b,

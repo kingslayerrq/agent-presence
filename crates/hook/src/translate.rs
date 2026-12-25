@@ -43,21 +43,8 @@ fn asks_you_anyway(payload: &Payload) -> bool {
 fn activity(payload: &Payload) -> Activity {
     let input = |name: &str| payload.tool_input.get(name).and_then(Value::as_str);
     let name = payload.tool_name.as_deref().unwrap_or_default();
-    let command = input("command");
-    let file = if name == "apply_patch" {
-        command.and_then(first_patched_file)
-    } else {
-        ["file_path", "notebook_path", "path"]
-            .into_iter()
-            .find_map(input)
-    };
-    classify_tool(name, file, command)
-}
-
-fn first_patched_file(patch: &str) -> Option<&str> {
-    patch.lines().find_map(|line| {
-        ["*** Update File: ", "*** Add File: ", "*** Delete File: "]
-            .into_iter()
-            .find_map(|prefix| line.strip_prefix(prefix))
-    })
+    let file = ["file_path", "notebook_path", "path"]
+        .into_iter()
+        .find_map(input);
+    classify_tool(name, file, input("command"))
 }

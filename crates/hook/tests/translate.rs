@@ -53,9 +53,8 @@ fn every_hook_we_install_means_something() {
 }
 
 #[test]
-fn tools_from_both_agents_are_recognised() {
+fn tools_are_recognised() {
     let file = |name: &str| Some(name.to_owned());
-    let patch = "*** Begin Patch\n*** Update File: src/deep/engine.rs\n@@\n-a\n+b\n*** End Patch";
     let cases = [
         (
             "Edit",
@@ -68,12 +67,6 @@ fn tools_from_both_agents_are_recognised() {
             json!({ "notebook_path": "/w/n.ipynb" }),
             Behaviour::Editing,
             file("n.ipynb"),
-        ),
-        (
-            "apply_patch",
-            json!({ "command": patch }),
-            Behaviour::Editing,
-            file("engine.rs"),
         ),
         (
             "Bash",

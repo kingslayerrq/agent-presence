@@ -1,8 +1,7 @@
 use serde::{Deserialize, Deserializer};
 use serde_json::Value;
 
-/// The parts of a hook's input that are needed. Claude Code and Codex use the
-/// same names. Prompts, replies and tool output are left out on purpose: what
+/// The parts of a hook's input that are needed. Prompts, replies and tool output are left out on purpose: what
 /// is not listed here is skipped while reading and never stored.
 #[derive(Debug, Default, Deserialize)]
 #[serde(default)]

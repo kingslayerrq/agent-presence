@@ -3,7 +3,7 @@ const key = location.hash.slice(1);
 const $ = (id) => document.getElementById(id);
 
 const MODES = [
-  ["focused", "One at a time", "The agent you're using, or the last one you prompted"],
+  ["focused", "One at a time", "The session you're using, or the last one you prompted"],
   ["combined", "All in one card", "Names every agent, and describes the one you're using"],
   ["rotate", "Take turns", "Switches between your sessions every 15 seconds"],
 ];
@@ -92,7 +92,8 @@ function name(text, hint) {
 function drawForm(facts) {
   const { card } = settings;
   $("mode").replaceChildren(
-    ...MODES.map(([id, text, hint]) => {
+    // One card for all agents says nothing more while there is only one.
+    ...MODES.filter(([id]) => id !== "combined" || facts.agents.length > 1).map(([id, text, hint]) => {
       const input = make("input", { type: "radio", name: "mode", checked: card.mode === id });
       input.addEventListener("change", () => {
         card.mode = id;

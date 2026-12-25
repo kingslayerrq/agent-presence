@@ -1,6 +1,6 @@
 # Agent Presence: design
 
-One Discord Rich Presence card for every coding agent you run: Claude Code, Codex, GitHub Copilot CLI, Cursor, Grok Build and Muse Code.
+One Discord Rich Presence card for the coding agents you run: Claude Code now, and GitHub Copilot CLI, Cursor, Grok Build and Muse Code later.
 
 ## Why build it
 
@@ -8,12 +8,12 @@ The existing tools we could read each cover one agent. `claude-rpc` covers Claud
 
 ## Form: a plugin for each agent, sharing one hidden helper
 
-A tray app came first and worked, but an app to install and look after is a lot for a status card. Now you add a plugin in Claude Code or Codex, and that is all.
+A tray app came first and worked, but an app to install and look after is a lot for a status card. Now you add a plugin in Claude Code, and that is all.
 
 - **One small program** (Rust, 1.5 MB, Windows first) inside the plugin does everything. macOS and Linux come later; only `crates/signals` and starting the helper are specific to Windows.
 - **The helper** is that same program, started by the first hook that finds none running. It has no window or tray icon. It leaves when no agent has done anything for an hour, or two minutes after the last session ends.
 - **One helper for all agents.** Discord shows one card, and something has to choose which agent it is about. Typing, dictating, talking and the active window also come from Windows, not from hooks, so something has to keep running to see them.
-- **Settings** are a web page the helper serves to your own browser, opened with `/agent-presence:settings` in Claude Code, or by asking Codex for the Agent Presence settings. It opens by itself once, the first time, because nothing shows until you switch it on.
+- **Settings** are a web page the helper serves to your own browser, opened with `/agent-presence:settings`. It opens by itself once, the first time, because nothing shows until you switch it on.
 
 Ideas taken from other projects: one Discord connection shared by every source, most recent active one wins (cord.nvim); per-app overrides (Music Presence); visual settings instead of a config file (discord-rich-presence-plex); hooks, templates, live preview and per-project privacy (claude-rpc); a large `{variable}` vocabulary (vscord).
 
@@ -40,7 +40,7 @@ agent hook -> agent-presence.exe hook -> named pipe -> agent-presence.exe helper
 
 - **Subagents** show while any are at work, unless the first line already says so.
 - **Tokens** are what the session has used so far, its subagents included for Claude Code. Text the model re-reads from its cache is left out, because it would dwarf everything else.
-- The counts come from the record each agent keeps of its own session. No hook carries them. Codex also records how much of its weekly limit is used; Claude Code's record does not, so limits are not shown.
+- The counts come from the record each agent keeps of its own session. No hook carries them. Claude Code's record does not say how much of a limit is used, so limits are not shown.
 
 ## Display modes
 
@@ -128,17 +128,17 @@ Session titles are usually written from your prompts, so a title can hint at wha
 | Agent | Connected by | Notes |
 |---|---|---|
 | Claude Code | Plugin (`plugin/.claude-plugin`) | Hooks run in the terminal, desktop app and IDEs |
-| Codex | Plugin (`plugin/.codex-plugin`) | You approve the hooks once in Settings > Hooks, and again after an update. Its public directory does not take plugins with hooks, so people add it from the repository |
+| Codex | Dropped on 2026-12-24 | See below |
 | Copilot CLI | Plugin, not built | Hooks block the agent and carry no model name |
 | Cursor and Grok Build | One plugin system, not built | Grok also runs Claude's hooks. The `GROK_*` variables identify those calls so they are not counted twice |
 | Muse Code | Not checked | Hook input is undocumented and it is not installed here, so it comes last |
 
-Both plugins are the same folder, with a hook file for each agent. Codex starts hooks through the shell it uses for its own commands, `cmd` or PowerShell. A quoted path alone is not a command in PowerShell, and `& "path"` is not one in `cmd`, so the hook command starts with `cmd /d /c`, which works in both and with spaces in the path. A hook that cannot start fails without any sign of it in Codex, so a test starts it both ways.
+**Why Codex was dropped.** 0.2.0 and 0.3.0 supported it. Codex fingerprints a whole plugin and stops trusting its hooks when any file in it changes, even the README, so every update needed the hooks allowed again by hand. Hooks in `~/.codex/hooks.json` are fingerprinted by their command alone and would need allowing once, but the owner chose to drop Codex instead. The code is in the history before 0.4.0.
 
 ## Build order
 
 1. **Discord test.** Done, except buttons and animated images.
-2. **Core, Claude Code and Codex, settings, Windows signals.** Done.
+2. **Core, Claude Code, settings, Windows signals.** Done.
 3. **Plugins with a hidden helper, tokens and subagents.** Done.
 4. **Copilot, Cursor, Grok,** then Muse.
 5. **Public release:** README, licence, own artwork, emoji credit, and the built program in the repository, since agents install plugins straight from there.
@@ -152,27 +152,25 @@ Both plugins are the same folder, with a hook file for each agent. Codex starts 
 ## Not yet proven
 
 - Animated images and buttons on the card.
-- Dictating and talking in the real Claude and Codex apps. The first try was reported as working, but the live record showed no microphone use.
+- Dictating and talking in the real Claude app. The first try was reported as working, but the live record showed no microphone use.
 
 Proven with a real card on 2026-12-24: Discord's local connection accepts a custom card name, images from web links, start times in milliseconds, and showing the activity line in the member list (`status_display_type` 2).
 
-Seen live on 2026-12-24: prompting in the real Claude app, and the plugin driving the real card from the Claude and Codex desktop apps.
+Seen live on 2026-12-24: prompting in the real Claude app, and the plugin driving the real card from the Claude desktop app.
 
 Known limits:
 
 - When you approve a permission, no hook says so, so the card shows "Reviewing a permission" until that tool finishes.
-- In a real Codex chat "Reviewing a permission" flashed up for about a second, probably because Codex runs that hook before approving something by itself. The card now waits three seconds before saying it.
-- Codex runs hooks in its own background memory jobs too. The hook ignores those.
+- "Reviewing a permission" can flash up when an agent approves something by itself. The card waits three seconds before saying it.
 - The apps are more than their coding sessions. Typing or talking in an ordinary chat in the Claude app counts for the coding session you prompted last.
 - Scrolling with the keyboard counts as typing.
-- Codex web searches do not trigger hooks, so they show as "Thinking".
 
 - After an hour without a hook the helper leaves, so the timer starts again at the next one.
 
 ## Practical notes
 
 - Everything we keep is in `~/.agent-presence`: `settings.json`, which holds only what differs from the defaults, and the helper's copy in `bin`.
-- Claude Code reads a plugin added from a local folder straight from that folder. Codex makes a copy, so it needs `codex plugin remove` and `codex plugin add` after a rebuild.
+- Claude Code reads a plugin added from a local folder straight from that folder.
 - Release build: `cargo build --release -p agent-presence`, then copy the program to `plugin/program`. claude.ai refuses plugins that have a `bin` folder.
 - `agent-presence.exe quit` stops the helper. The next hook starts it again.
 - Build output runs to gigabytes. If the project is in a synced folder, set `target-dir` in `.cargo/config.toml` (ignored by git) to a folder outside it.

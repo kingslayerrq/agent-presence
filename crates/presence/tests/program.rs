@@ -1,8 +1,6 @@
 //! Runs the real program the way an agent does.
 
-use std::collections::BTreeSet;
 use std::io::Write;
-use std::os::windows::process::CommandExt;
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
@@ -59,7 +57,7 @@ async fn private_text_never_leaves_the_program() {
     let mut listener = Listener::bind(&name).unwrap();
     let every_field = |event: &str, tool: &str, input: Value| {
         json!({
-            "hook_event_name": event, "session_id": "s", "model": "gpt-5.3-codex",
+            "hook_event_name": event, "session_id": "s", "model": "claude-opus-5-6",
             "cwd": r"C:\PRIVATE\folder\app", "tool_name": tool, "tool_input": input,
             "prompt": "PRIVATE", "tool_response": { "stdout": "PRIVATE" }, "error": "PRIVATE",
             "last_assistant_message": "PRIVATE", "message": "PRIVATE", "user_email": "PRIVATE",
@@ -71,14 +69,12 @@ async fn private_text_never_leaves_the_program() {
     };
     let command = json!({ "command": "curl -H PRIVATE x && cargo test", "description": "PRIVATE" });
     let edit = json!({ "file_path": r"C:\PRIVATE\main.rs", "new_string": "PRIVATE" });
-    let patch = json!({ "command": "*** Update File: PRIVATE/main.rs\n+PRIVATE" });
     let task = json!({ "prompt": "PRIVATE", "description": "PRIVATE" });
-    for agent in ["claude", "codex"] {
+    {
         for (event, tool, input) in [
             ("UserPromptSubmit", "", Value::Null),
             ("PreToolUse", "Bash", command.clone()),
             ("PreToolUse", "Edit", edit.clone()),
-            ("PreToolUse", "apply_patch", patch.clone()),
             ("PreToolUse", "Agent", task.clone()),
             ("PreToolUse", "mcp__Notion__search", task.clone()),
             ("PostToolUse", "Bash", command.clone()),
@@ -88,12 +84,12 @@ async fn private_text_never_leaves_the_program() {
             ("PostCompact", "", Value::Null),
             ("SessionEnd", "", Value::Null),
         ] {
-            run(agent, &name, &every_field(event, tool, input), &[]);
+            run("claude", &name, &every_field(event, tool, input), &[]);
             let sent = heard(&mut listener).await.expect(event);
             // Where the agent keeps its record. The helper counts tokens there.
             assert_eq!(sent.record.as_deref(), Some(r"C:\PRIVATE\t.jsonl"));
             let sent = serde_json::to_string(&sent.event).unwrap();
-            assert!(!sent.contains("PRIVATE"), "{agent} {event}: {sent}");
+            assert!(!sent.contains("PRIVATE"), "{event}: {sent}");
         }
     }
 }
@@ -103,21 +99,21 @@ async fn an_event_arrives_with_what_the_card_needs() {
     let name = pipe("event");
     let mut listener = Listener::bind(&name).unwrap();
     let input = json!({
-        "hook_event_name": "PreToolUse", "session_id": "thr_1", "model": "gpt-5.3-codex",
+        "hook_event_name": "PreToolUse", "session_id": "thr_1", "model": "claude-opus-5-6",
         "cwd": r"C:\nowhere\app", "tool_name": "Bash", "tool_input": { "command": "cargo test" },
     });
-    run("codex", &name, &input.to_string(), &[]);
+    run("claude", &name, &input.to_string(), &[]);
     let News { event, version, .. } = heard(&mut listener).await.unwrap();
     assert_eq!(version, env!("CARGO_PKG_VERSION"));
     assert_eq!(
         (event.agent, event.session.as_str()),
-        (Agent::Codex, "thr_1")
+        (Agent::Claude, "thr_1")
     );
     assert_eq!(
         event.kind,
         EventKind::ToolStarted(Behaviour::Testing.into())
     );
-    assert_eq!(event.context.model.as_deref(), Some("gpt-5.3-codex"));
+    assert_eq!(event.context.model.as_deref(), Some("claude-opus-5-6"));
     assert_eq!(event.context.project.as_deref(), Some("app"));
     assert!(event.at > 1_700_000_000_000);
 }
@@ -135,27 +131,6 @@ async fn grok_running_claudes_hooks_is_not_reported_as_claude() {
     );
     run("claude", &name, &input("claude"), &[]);
     assert_eq!(heard(&mut listener).await.unwrap().event.session, "claude");
-}
-
-#[tokio::test(flavor = "multi_thread")]
-async fn codex_tidying_its_memories_is_not_your_work() {
-    let name = pipe("memories");
-    let mut listener = Listener::bind(&name).unwrap();
-    let codex = std::env::temp_dir().join(format!("agent-presence-codex-{}", std::process::id()));
-    let run_in = |folder: &str| {
-        let cwd = codex.join(folder);
-        std::fs::create_dir_all(&cwd).unwrap();
-        let input = json!({ "hook_event_name": "Stop", "session_id": folder, "cwd": cwd });
-        let home = [("CODEX_HOME", codex.to_str().unwrap())];
-        run("codex", &name, &input.to_string(), &home);
-    };
-    for folder in ["memories_v2", "memories/deep", "worktrees/ab12/memories"] {
-        run_in(folder);
-    }
-    // Only the worktree is someone's work, so it is the first to arrive.
-    let first = heard(&mut listener).await.unwrap();
-    std::fs::remove_dir_all(&codex).unwrap();
-    assert_eq!(first.event.session, "worktrees/ab12/memories");
 }
 
 #[tokio::test(flavor = "multi_thread")]
@@ -242,61 +217,4 @@ fn hooks_start_one_helper_and_it_can_be_stopped() {
         std::thread::sleep(Duration::from_millis(100));
     }
     assert!(send(&name, &Message::Quit, limit).is_err());
-}
-
-/// Codex starts hooks through whichever shell it uses for its own commands.
-/// These are the ways its source does so on Windows.
-#[tokio::test(flavor = "multi_thread")]
-async fn codex_can_start_its_hooks_through_any_shell() {
-    let name = pipe("shells");
-    let mut listener = Listener::bind(&name).unwrap();
-    let hooks = concat!(env!("CARGO_MANIFEST_DIR"), "/../../plugin/hooks/codex.json");
-    let hooks: Value = serde_json::from_str(&std::fs::read_to_string(hooks).unwrap()).unwrap();
-    let commands: BTreeSet<&str> = hooks["hooks"]
-        .as_object()
-        .unwrap()
-        .values()
-        .map(|hook| hook[0]["hooks"][0]["command"].as_str().unwrap())
-        .collect();
-    let folder = home(&name);
-    for plugin in ["plain", "with a space"] {
-        let root = folder.join(plugin);
-        std::fs::create_dir_all(root.join("program")).unwrap();
-        let program = root.join("program").join("agent-presence.exe");
-        std::fs::copy(env!("CARGO_BIN_EXE_agent-presence"), program).unwrap();
-        for command in &commands {
-            let line = command.replace("${PLUGIN_ROOT}", root.to_str().unwrap());
-            for shell in ["cmd", "powershell", "pwsh"] {
-                let mut started = Command::new(shell);
-                if shell == "cmd" {
-                    started.arg("/C").raw_arg(format!("\"{line}\""));
-                } else {
-                    started.args(["-NoProfile", "-Command"]).arg(format!(
-                        "{line}\nif ($?) {{ exit 0 }}\nif ($LASTEXITCODE) {{ exit $LASTEXITCODE }}\nexit 1"
-                    ));
-                }
-                let started = started
-                    .env("AGENT_PRESENCE_PIPE", &name)
-                    .stdin(Stdio::piped())
-                    .stdout(Stdio::piped())
-                    .stderr(Stdio::piped())
-                    .spawn();
-                // PowerShell 7 is not on every computer.
-                let Ok(mut started) = started else {
-                    assert_eq!(shell, "pwsh");
-                    continue;
-                };
-                let session = format!("{plugin} {shell}");
-                let input = json!({ "hook_event_name": "Stop", "session_id": session }).to_string();
-                let _ = started.stdin.take().unwrap().write_all(input.as_bytes());
-                let output = started.wait_with_output().unwrap();
-                let said = String::from_utf8_lossy(&output.stderr);
-                assert!(output.status.success(), "{session}: {said}");
-                assert!(output.stdout.is_empty() && output.stderr.is_empty());
-                let news = heard(&mut listener).await.expect(&session);
-                assert_eq!(news.event.session, session);
-            }
-        }
-    }
-    std::fs::remove_dir_all(folder).unwrap();
 }

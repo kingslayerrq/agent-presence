@@ -22,8 +22,6 @@ fn agent_of(program: &str) -> Option<Agent> {
     let path = program.to_lowercase();
     match path.rsplit('\\').next()? {
         "claude.exe" => Some(Agent::Claude),
-        // Codex's app is the ChatGPT app under another name.
-        "chatgpt.exe" | "codex.exe" if path.contains("codex") => Some(Agent::Codex),
         "cursor.exe" => Some(Agent::Cursor),
         _ => None,
     }
@@ -43,10 +41,6 @@ mod tests {
             ),
             (
                 format!(r"{store}\OpenAI.Codex_26.1_x64__a\app\ChatGPT.exe"),
-                Some(Agent::Codex),
-            ),
-            (
-                format!(r"{store}\OpenAI.ChatGPT_1.0_x64__a\app\ChatGPT.exe"),
                 None,
             ),
             (r"C:\Windows\explorer.exe".to_owned(), None),

@@ -135,15 +135,15 @@ fn combined_leads_with_the_window_in_front_and_names_the_others() {
     let mut world = World::new();
     world.config.mode = Mode::Combined;
     world.open(Agent::Claude, "app", 1_000);
-    world.open(Agent::Codex, "api", 2_000);
+    world.open(Agent::Copilot, "api", 2_000);
     world.signals.active = Some(Agent::Claude);
 
     let card = world.card(3_000);
-    assert_eq!(card.name, "Claude Code & Codex");
+    assert_eq!(card.name, "Claude Code & GitHub Copilot");
     assert_eq!(card.details.as_deref(), Some("🧠 Thinking in app"));
     assert_eq!(card.state.as_deref(), Some("Claude Code · Opus 5.6"));
 
-    world.signals.active = Some(Agent::Codex);
+    world.signals.active = Some(Agent::Copilot);
     assert_eq!(world.details(3_000), "🧠 Thinking in api");
 
     world.open(Agent::Cursor, "web", 3_000);
@@ -167,16 +167,16 @@ fn combined_with_one_agent_looks_like_a_single_card() {
 fn two_busy_sessions_do_not_keep_swapping_places() {
     let mut world = World::new();
     world.open(Agent::Claude, "app", 1_000);
-    world.open(Agent::Codex, "api", 2_000);
+    world.open(Agent::Copilot, "api", 2_000);
     for at in (3_000..9_000).step_by(1_000) {
         let agent_and_project = if at % 2_000 == 0 {
             (Agent::Claude, "app")
         } else {
-            (Agent::Codex, "api")
+            (Agent::Copilot, "api")
         };
         let (agent, project) = agent_and_project;
         world.tool(agent, project, at, Behaviour::Testing.into());
-        assert_eq!(world.card(at).agent, Agent::Codex);
+        assert_eq!(world.card(at).agent, Agent::Copilot);
     }
 }
 
@@ -184,7 +184,7 @@ fn two_busy_sessions_do_not_keep_swapping_places() {
 fn by_default_only_the_session_in_use_is_shown() {
     let mut world = World::new();
     world.open(Agent::Claude, "app", 1_000);
-    world.open(Agent::Codex, "api", 2_000);
+    world.open(Agent::Copilot, "api", 2_000);
     world.signals.active = Some(Agent::Claude);
 
     let card = world.card(3_000);
@@ -197,10 +197,10 @@ fn rotate_gives_every_session_a_turn() {
     let mut world = World::new();
     world.config.mode = Mode::Rotate;
     world.open(Agent::Claude, "app", 0);
-    world.open(Agent::Codex, "api", 1);
+    world.open(Agent::Copilot, "api", 1);
     let turns: Vec<Agent> = (0..4).map(|i| world.card(i * 15_000 + 10).agent).collect();
-    use Agent::{Claude, Codex};
-    assert_eq!(turns, [Claude, Codex, Claude, Codex]);
+    use Agent::{Claude, Copilot};
+    assert_eq!(turns, [Claude, Copilot, Claude, Copilot]);
 }
 
 #[test]
@@ -225,7 +225,7 @@ fn the_second_line_shows_subagents_and_tokens() {
     );
 
     world.sessions.set_tokens(Agent::Claude, "app", 48_321);
-    world.sessions.set_tokens(Agent::Codex, "app", 1);
+    world.sessions.set_tokens(Agent::Copilot, "app", 1);
     assert_eq!(state(&world), "Opus 5.6 · 48k tokens · app-title");
 
     for (at, id) in [(1_000, "a"), (1_001, "b")] {
@@ -294,7 +294,7 @@ fn what_you_do_comes_before_what_the_agent_does() {
 #[test]
 fn typing_in_one_agent_says_nothing_about_another() {
     let mut world = World::new();
-    world.open(Agent::Codex, "api", 1_000);
+    world.open(Agent::Copilot, "api", 1_000);
     world.signals.active = Some(Agent::Claude);
     world.signals.typed_at = Some(1_900);
     assert_eq!(world.details(2_000), "🧠 Thinking in api");
@@ -381,11 +381,11 @@ fn restricted_projects_leave_no_trace() {
         assert!(!card.to_lowercase().contains("acme"), "{rule:?}: {card}");
     }
 
-    world.open(Agent::Codex, "public", 500);
+    world.open(Agent::Copilot, "public", 500);
     world.config.projects = [("acme".to_owned(), ProjectRule::Exclude)].into();
     let card = world.card(3_000);
     assert_eq!(
-        card.name, "Codex",
+        card.name, "GitHub Copilot",
         "an excluded session is not even counted"
     );
     assert!(!identifying(&card).contains("acme"));

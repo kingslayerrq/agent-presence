@@ -13,10 +13,6 @@ use serde::Deserialize;
 
 /// The count of a reply can reach the file just after the hook runs.
 const SECOND_LOOK: Duration = Duration::from_secs(2);
-/// Codex repeats its running total after every reply, so the end is enough.
-/// Its files can be hundreds of megabytes.
-const CODEX_TAIL: u64 = 4 * 1024 * 1024;
-
 type Key = (Agent, String);
 
 pub enum Request {
@@ -98,7 +94,7 @@ impl Session {
         for path in paths {
             let counted = self.files.entry(path.clone()).or_default();
             // An unreadable file keeps the count it had.
-            let _ = counted.catch_up(&path, self.agent);
+            let _ = counted.catch_up(&path);
         }
         let total = self.files.values().map(Counted::total).sum();
         (total > 0).then_some(total)
@@ -123,22 +119,18 @@ struct Counted {
     /// Claude Code writes one reply as several lines, each with the count of
     /// the whole reply, so they are kept by reply.
     replies: HashMap<String, u64>,
-    running_total: u64,
 }
 
 impl Counted {
     fn total(&self) -> u64 {
-        self.running_total + self.replies.values().sum::<u64>()
+        self.replies.values().sum()
     }
 
-    fn catch_up(&mut self, path: &Path, agent: Agent) -> std::io::Result<()> {
+    fn catch_up(&mut self, path: &Path) -> std::io::Result<()> {
         let mut file = File::open(path)?;
         let length = file.metadata()?.len();
         if length < self.read_to {
             *self = Counted::default();
-        }
-        if self.read_to == 0 && agent == Agent::Codex {
-            self.read_to = length.saturating_sub(CODEX_TAIL);
         }
         file.seek(SeekFrom::Start(self.read_to))?;
         let mut reader = BufReader::with_capacity(256 * 1024, file);
@@ -151,14 +143,11 @@ impl Counted {
                 return Ok(());
             }
             self.read_to += read as u64;
-            match agent {
-                Agent::Codex => self.count_codex(&line),
-                _ => self.count_claude(&line),
-            }
+            self.count(&line);
         }
     }
 
-    fn count_claude(&mut self, line: &[u8]) {
+    fn count(&mut self, line: &[u8]) {
         #[derive(Deserialize)]
         struct Line {
             message: Reply,
@@ -183,40 +172,6 @@ impl Counted {
             let used = message.usage;
             let tokens = used.input_tokens + used.cache_creation_input_tokens + used.output_tokens;
             self.replies.insert(message.id, tokens);
-        }
-    }
-
-    fn count_codex(&mut self, line: &[u8]) {
-        #[derive(Deserialize)]
-        struct Line {
-            payload: Payload,
-        }
-        #[derive(Deserialize)]
-        struct Payload {
-            r#type: String,
-            info: Option<Info>,
-        }
-        #[derive(Deserialize)]
-        struct Info {
-            total_token_usage: Usage,
-        }
-        #[derive(Deserialize)]
-        struct Usage {
-            input_tokens: u64,
-            #[serde(default)]
-            cached_input_tokens: u64,
-            output_tokens: u64,
-        }
-        if !contains(line, b"\"token_count\"") {
-            return;
-        }
-        if let Ok(Line { payload }) = serde_json::from_slice(line)
-            && payload.r#type == "token_count"
-            && let Some(info) = payload.info
-        {
-            let used = info.total_token_usage;
-            let fresh = used.input_tokens.saturating_sub(used.cached_input_tokens);
-            self.running_total = fresh + used.output_tokens;
         }
     }
 }
@@ -279,30 +234,6 @@ mod tests {
         std::fs::create_dir_all(&helpers).unwrap();
         add(&helpers.join("agent-1.jsonl"), &reply("d", 0));
         assert_eq!(session.tokens(), Some(446));
-        std::fs::remove_dir_all(folder).unwrap();
-    }
-
-    #[test]
-    fn codex_total_comes_from_the_end_of_a_large_file() {
-        let folder = folder("codex");
-        let record = folder.join("rollout.jsonl");
-        let count = |input: u64| {
-            let used =
-                json!({ "input_tokens": input, "cached_input_tokens": 1_000, "output_tokens": 7 });
-            let info = json!({ "total_token_usage": used });
-            let payload = json!({ "type": "token_count", "info": info });
-            format!("{}\n", json!({ "type": "event_msg", "payload": payload }))
-        };
-        add(&record, &count(2_000));
-        let filler = format!("{{\"payload\":\"{}\"}}\n", "x".repeat(1024 * 1024));
-        add(&record, &filler.repeat(5));
-        add(&record, &count(9_000));
-        let nothing = json!({ "payload": { "type": "token_count", "info": null } });
-        add(&record, &format!("{nothing}\n"));
-        let mut session = Session::new(Agent::Codex, record.clone());
-        assert_eq!(session.tokens(), Some(8_007));
-        add(&record, &count(9_500));
-        assert_eq!(session.tokens(), Some(8_507));
         std::fs::remove_dir_all(folder).unwrap();
     }
 
