@@ -25,6 +25,14 @@ pub fn folder() -> PathBuf {
         .unwrap_or_default()
 }
 
+/// Every hook asks this, so it changes nothing, even if the file is broken.
+pub fn shows_titles(folder: &Path) -> bool {
+    fs::read_to_string(folder.join("settings.json"))
+        .ok()
+        .and_then(|text| serde_json::from_str::<Settings>(&text).ok())
+        .is_some_and(|settings| settings.card.show.title)
+}
+
 impl Settings {
     /// `None` when there is no file yet.
     pub fn load(folder: &Path) -> Option<Self> {

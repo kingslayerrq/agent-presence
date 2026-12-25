@@ -158,6 +158,40 @@ async fn codex_tidying_its_memories_is_not_your_work() {
     assert_eq!(first.event.session, "worktrees/ab12/memories");
 }
 
+#[tokio::test(flavor = "multi_thread")]
+async fn titles_are_looked_up_only_while_they_are_shown() {
+    let name = pipe("titles");
+    let home = home(&name);
+    std::fs::create_dir_all(&home).unwrap();
+    let mut listener = Listener::bind(&name).unwrap();
+    let record = home.join("record.jsonl");
+    let said =
+        json!({ "type": "user", "message": { "role": "user", "content": "The page is blank" } });
+    let title = json!({ "type": "custom-title", "customTitle": "Repair sign-in" });
+    std::fs::write(&record, format!("{said}\n{title}\n")).unwrap();
+    let input = json!({
+        "hook_event_name": "UserPromptSubmit", "session_id": "s", "transcript_path": record,
+    })
+    .to_string();
+    let settings = home.join("settings.json");
+    let shown = r#"{ "card": { "show": { "title": true } } }"#;
+    for (text, expected) in [
+        (None, None),
+        (Some("{}"), None),
+        (Some("not json"), None),
+        (Some(shown), Some("Repair sign-in")),
+    ] {
+        if let Some(text) = text {
+            std::fs::write(&settings, text).unwrap();
+        }
+        run("claude", &name, &input, &[]);
+        let news = heard(&mut listener).await.unwrap();
+        assert_eq!(news.event.context.title.as_deref(), expected, "{text:?}");
+    }
+    assert!(settings.exists(), "a hook leaves the file alone");
+    std::fs::remove_dir_all(&home).unwrap();
+}
+
 #[test]
 fn the_agent_is_never_disturbed() {
     let nobody = pipe("nobody");
@@ -227,8 +261,8 @@ async fn codex_can_start_its_hooks_through_any_shell() {
     let folder = home(&name);
     for plugin in ["plain", "with a space"] {
         let root = folder.join(plugin);
-        std::fs::create_dir_all(root.join("bin")).unwrap();
-        let program = root.join("bin").join("agent-presence.exe");
+        std::fs::create_dir_all(root.join("program")).unwrap();
+        let program = root.join("program").join("agent-presence.exe");
         std::fs::copy(env!("CARGO_BIN_EXE_agent-presence"), program).unwrap();
         for command in &commands {
             let line = command.replace("${PLUGIN_ROOT}", root.to_str().unwrap());

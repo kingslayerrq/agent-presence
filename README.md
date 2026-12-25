@@ -49,8 +49,10 @@ Anyone who can see your Discord activity can read the card.
 - **Never sent anywhere:** your prompts, the agent's replies, commands, and the contents of files. The hook drops them before anything else sees the event.
 - **Typing** is noticed from the time of your last key press, never which key. **Dictating and talking** are noticed from which app has the microphone open. No audio is heard or recorded.
 - **Token counts** come from the session records your agent keeps on your computer. Those also hold your prompts, so only the numbers are kept. Switch off "Tokens used" and the records are not opened for counting.
-- **Session titles** often repeat what you asked, so think before switching them on.
+- **Session titles** come from the same records, which are opened for them only if you switch titles on. A title often repeats what you asked, so think before you do.
 - There is no telemetry. The program talks only to the Discord app on your computer. The card's pictures are web links, which Discord loads, and so does the settings page.
+
+More in [PRIVACY.md](PRIVACY.md).
 
 ## Known limits
 
@@ -75,7 +77,7 @@ Remove-Item -Recurse "$HOME\.agent-presence"
 
 ## Build it yourself
 
-The plugin carries its program in `plugin/bin`, because agents install plugins straight from the repository. It is not code-signed. To build your own, with Rust 1.101 or newer:
+The plugin carries its program in `plugin/program`, because agents install plugins straight from the repository. It is not code-signed. To build your own, with Rust 1.101 or newer:
 
 ```
 cargo test --workspace
@@ -83,7 +85,7 @@ cargo build --release -p agent-presence
 node crates/presence/tests/whole.mjs target/release/agent-presence.exe
 ```
 
-Then copy the program to `plugin/bin`. The last command runs everything against a pretend Discord and needs Node and Microsoft Edge. [docs/design.md](docs/design.md) explains how it works.
+Then copy the program to `plugin/program`. The last command runs everything against a pretend Discord and needs Node and Microsoft Edge. [docs/design.md](docs/design.md) explains how it works.
 
 ## Credits
 

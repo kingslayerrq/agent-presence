@@ -1,7 +1,7 @@
 {
   "name": "agent-presence",
   "displayName": "Agent Presence",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Shows what your coding agent is doing on your Discord profile. Windows only.",
   "author": {
     "name": "kingslayerrq",
@@ -10,6 +10,14 @@
   "homepage": "https://github.com/kingslayerrq/agent-presence",
   "repository": "https://github.com/kingslayerrq/agent-presence",
   "license": "MIT",
+  "documentationUrl": "https://github.com/kingslayerrq/agent-presence#readme",
+  "supportUrl": "https://github.com/kingslayerrq/agent-presence/issues",
+  "privacyPolicyUrl": "https://github.com/kingslayerrq/agent-presence/blob/main/PRIVACY.md",
+  "network": {
+    "hosts": [
+      "cdn.jsdelivr.net"
+    ]
+  },
   "keywords": [
     "discord",
     "rich-presence",

@@ -1,6 +1,6 @@
 {
   "name": "agent-presence",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Shows what your coding agent is doing on your Discord profile. Windows only.",
   "author": {
     "name": "kingslayerrq",

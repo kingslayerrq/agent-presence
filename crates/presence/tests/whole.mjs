@@ -187,7 +187,7 @@ try {
   const address = await askForSettings();
   let page = await openPage(address);
 
-  assert.equal(await page.text("#caption"), "Example card");
+  await until("the example card", async () => (await page.text("#caption")) === "Example card");
   assert.match(await page.text("#details"), /Editing in my-project/);
   assert.equal(await page.text("#state"), "👥 1 subagent · Opus 5.6 · 48k tokens");
   step("an example shows before any agent runs");

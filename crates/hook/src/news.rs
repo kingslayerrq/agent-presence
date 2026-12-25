@@ -10,8 +10,9 @@ use crate::translate::translate;
 use crate::{agent_named, place, title};
 
 /// Turns what an agent tells its hook into news for the helper, or `None` when
-/// it does not concern the card.
-pub fn read(agent: &str, input: impl Read, at: u64) -> Option<News> {
+/// it does not concern the card. Finding a title means opening the record of
+/// the session, so that happens only if `titles` are shown.
+pub fn read(agent: &str, input: impl Read, at: u64, titles: bool) -> Option<News> {
     let agent = agent_named(agent)?;
     // The input is read even if it goes unused, so the agent can finish
     // writing it.
@@ -31,7 +32,7 @@ pub fn read(agent: &str, input: impl Read, at: u64) -> Option<News> {
         agent,
         session: payload.session_id.clone()?,
         at,
-        context: context(agent, &payload, &kind),
+        context: context(agent, &payload, &kind, titles),
         kind,
     };
     Some(News {
@@ -43,7 +44,7 @@ pub fn read(agent: &str, input: impl Read, at: u64) -> Option<News> {
     })
 }
 
-fn context(agent: Agent, payload: &Payload, kind: &EventKind) -> Context {
+fn context(agent: Agent, payload: &Payload, kind: &EventKind, titles: bool) -> Context {
     // A subagent can use another model or folder than the session it is in.
     if payload.agent_id.is_some() || *kind == EventKind::SessionEnded {
         return Context::default();
@@ -58,7 +59,7 @@ fn context(agent: Agent, payload: &Payload, kind: &EventKind) -> Context {
     Context {
         model: payload.model.clone(),
         project: place.project,
-        title: session_title(agent, payload),
+        title: titles.then(|| session_title(agent, payload)).flatten(),
         branch: place.branch,
     }
 }

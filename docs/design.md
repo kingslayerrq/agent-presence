@@ -121,7 +121,7 @@ Commands are sorted into these groups inside the hook. The command text itself i
 - **The settings page** is reachable only from this computer. Every request needs a key that only the page we opened was given, so other websites and programs that do not have it are refused. Opening the settings again closes a page that is already open, and a page whose helper has gone closes itself.
 - No telemetry. The helper itself only talks to the local Discord app. While the settings page is open, the preview loads the logos and badges from jsDelivr, the same links Discord uses.
 
-Session titles are usually written from your prompts, so a title can hint at what you asked. The switch sits next to the preview for that reason. Some titles are the prompt itself, so the hook compares each title with the start of the conversation and drops any that copies it. Sharing a phrase with the prompt is allowed. Codex's database title is never used, because it is nearly always the first prompt.
+Session titles are usually written from your prompts, so a title can hint at what you asked. The switch sits next to the preview for that reason. The hook opens the session record to find a title only while titles are switched on. Some titles are the prompt itself, so the hook compares each title with the start of the conversation and drops any that copies it. Sharing a phrase with the prompt is allowed. Codex's database title is never used, because it is nearly always the first prompt.
 
 ## Agent support
 
@@ -173,7 +173,7 @@ Known limits:
 
 - Everything we keep is in `~/.agent-presence`: `settings.json`, which holds only what differs from the defaults, and the helper's copy in `bin`.
 - Claude Code reads a plugin added from a local folder straight from that folder. Codex makes a copy, so it needs `codex plugin remove` and `codex plugin add` after a rebuild.
-- Release build: `cargo build --release -p agent-presence`, then copy the program to `plugin/bin`.
+- Release build: `cargo build --release -p agent-presence`, then copy the program to `plugin/program`. claude.ai refuses plugins that have a `bin` folder.
 - `agent-presence.exe quit` stops the helper. The next hook starts it again.
 - Build output runs to gigabytes. If the project is in a synced folder, set `target-dir` in `.cargo/config.toml` (ignored by git) to a folder outside it.
 - Release builds use `trim-paths`, because Rust otherwise writes the paths of the computer that built it into the program.

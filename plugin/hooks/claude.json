@@ -5,7 +5,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/bin/agent-presence.exe",
+            "command": "${CLAUDE_PLUGIN_ROOT}/program/agent-presence.exe",
             "args": [
               "hook",
               "claude"
@@ -21,7 +21,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/bin/agent-presence.exe",
+            "command": "${CLAUDE_PLUGIN_ROOT}/program/agent-presence.exe",
             "args": [
               "hook",
               "claude"
@@ -37,7 +37,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/bin/agent-presence.exe",
+            "command": "${CLAUDE_PLUGIN_ROOT}/program/agent-presence.exe",
             "args": [
               "hook",
               "claude"
@@ -53,7 +53,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/bin/agent-presence.exe",
+            "command": "${CLAUDE_PLUGIN_ROOT}/program/agent-presence.exe",
             "args": [
               "hook",
               "claude"
@@ -69,7 +69,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/bin/agent-presence.exe",
+            "command": "${CLAUDE_PLUGIN_ROOT}/program/agent-presence.exe",
             "args": [
               "hook",
               "claude"
@@ -85,7 +85,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/bin/agent-presence.exe",
+            "command": "${CLAUDE_PLUGIN_ROOT}/program/agent-presence.exe",
             "args": [
               "hook",
               "claude"
@@ -101,7 +101,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/bin/agent-presence.exe",
+            "command": "${CLAUDE_PLUGIN_ROOT}/program/agent-presence.exe",
             "args": [
               "hook",
               "claude"
@@ -117,7 +117,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/bin/agent-presence.exe",
+            "command": "${CLAUDE_PLUGIN_ROOT}/program/agent-presence.exe",
             "args": [
               "hook",
               "claude"
@@ -133,7 +133,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/bin/agent-presence.exe",
+            "command": "${CLAUDE_PLUGIN_ROOT}/program/agent-presence.exe",
             "args": [
               "hook",
               "claude"
@@ -149,7 +149,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/bin/agent-presence.exe",
+            "command": "${CLAUDE_PLUGIN_ROOT}/program/agent-presence.exe",
             "args": [
               "hook",
               "claude"
@@ -165,7 +165,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/bin/agent-presence.exe",
+            "command": "${CLAUDE_PLUGIN_ROOT}/program/agent-presence.exe",
             "args": [
               "hook",
               "claude"
@@ -181,7 +181,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/bin/agent-presence.exe",
+            "command": "${CLAUDE_PLUGIN_ROOT}/program/agent-presence.exe",
             "args": [
               "hook",
               "claude"
@@ -197,7 +197,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/bin/agent-presence.exe",
+            "command": "${CLAUDE_PLUGIN_ROOT}/program/agent-presence.exe",
             "args": [
               "hook",
               "claude"
@@ -213,7 +213,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/bin/agent-presence.exe",
+            "command": "${CLAUDE_PLUGIN_ROOT}/program/agent-presence.exe",
             "args": [
               "hook",
               "claude"
@@ -228,7 +228,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "${CLAUDE_PLUGIN_ROOT}/bin/agent-presence.exe",
+            "command": "${CLAUDE_PLUGIN_ROOT}/program/agent-presence.exe",
             "args": [
               "hook",
               "claude"

@@ -48,7 +48,8 @@ fn main() {
 fn hook(agent: String, at: u64) {
     let (progress, steps) = mpsc::channel();
     thread::spawn(move || {
-        let Some(news) = presence_hook::read(&agent, io::stdin().lock(), at) else {
+        let titles = settings::shows_titles(&settings::folder());
+        let Some(news) = presence_hook::read(&agent, io::stdin().lock(), at, titles) else {
             return;
         };
         // These two run while the agent waits, and there is nothing new to
