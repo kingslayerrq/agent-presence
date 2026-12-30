@@ -1,7 +1,7 @@
 {
   "name": "agent-presence",
   "displayName": "Agent Presence",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Shows what your coding agent is doing on your Discord profile. Windows only.",
   "author": {
     "name": "kingslayerrq",
@@ -23,6 +23,5 @@
     "rich-presence",
     "status"
   ],
-  "icon": "./assets/icon.png",
-  "hooks": "./hooks/claude.json"
+  "icon": "./assets/icon.png"
 }

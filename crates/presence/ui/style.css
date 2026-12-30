@@ -43,6 +43,8 @@ h2 { font-size: 15px; font-weight: 600; margin: 0 0 4px; }
 div + h2, details h2 { margin-top: 24px; }
 .hint, .caption, #status { color: var(--soft); }
 .hint { margin-bottom: 8px; }
+.warning { color: var(--ink); font-weight: 600; }
+.row + .hint { margin-top: 8px; }
 .caption { margin-bottom: 8px; }
 
 /* The card keeps Discord's dark look in both themes, as most people see it. */

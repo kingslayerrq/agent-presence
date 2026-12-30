@@ -1,6 +1,6 @@
 use std::collections::BTreeMap;
 
-use crate::{Activity, Agent, Behaviour, Context, Event, EventKind};
+use crate::{Activity, Agent, Behaviour, Context, Event, EventKind, checked_summary};
 
 const SECOND: u64 = 1000;
 const MINUTE: u64 = 60 * SECOND;
@@ -27,6 +27,8 @@ pub struct Session {
     pub last_prompt_at: u64,
     /// Tokens used so far, not counting text the model had read before.
     pub tokens: Option<u64>,
+    /// A model's description of the task, and when it was asked for one.
+    summary: Option<(u64, String)>,
     activity: Activity,
     /// What it was doing when it last asked for a permission.
     before_asking: Activity,
@@ -54,6 +56,7 @@ impl Session {
             last_event_at: event.at,
             last_prompt_at: 0,
             tokens: None,
+            summary: None,
             activity: Behaviour::Idle.into(),
             before_asking: Behaviour::Thinking.into(),
             busy: false,
@@ -71,6 +74,13 @@ impl Session {
             .values()
             .filter(|(_, running)| *running)
             .count()
+    }
+
+    /// What the task you gave last is about. A new prompt may be about
+    /// something else, so anything older no longer counts.
+    pub fn summary(&self) -> Option<&str> {
+        let (at, text) = self.summary.as_ref()?;
+        (*at >= self.last_prompt_at).then_some(text)
     }
 
     pub fn is_busy(&self, now: u64) -> bool {
@@ -244,6 +254,16 @@ impl Sessions {
     pub fn set_tokens(&mut self, agent: Agent, id: &str, tokens: u64) {
         if let Some(session) = self.open.get_mut(&(agent, id.to_owned())) {
             session.tokens = Some(tokens);
+        }
+    }
+
+    /// Takes a line that a model wrote at that time. One that breaks a rule
+    /// also clears the line before it, which is out of date by then.
+    pub fn set_summary(&mut self, agent: Agent, id: &str, at: u64, line: &str) {
+        if let Some(session) = self.open.get_mut(&(agent, id.to_owned()))
+            && session.summary.as_ref().is_none_or(|(old, _)| at >= *old)
+        {
+            session.summary = checked_summary(line).map(|text| (at, text));
         }
     }
 

@@ -10,7 +10,7 @@ use std::os::windows::fs::OpenOptionsExt;
 use std::thread;
 use std::time::{Duration, Instant};
 
-use presence_core::Event;
+use presence_core::{Agent, Event};
 use serde::{Deserialize, Serialize};
 
 #[cfg(feature = "listener")]
@@ -23,6 +23,7 @@ pub const MAX_MESSAGE_BYTES: usize = 64 * 1024;
 #[serde(rename_all = "kebab-case")]
 pub enum Message {
     News(Box<News>),
+    Summary(Summary),
     /// Someone asked for the settings page.
     OpenSettings,
     Quit,
@@ -38,6 +39,17 @@ pub struct News {
     /// The version of the plugin that sent this.
     #[serde(default)]
     pub version: String,
+}
+
+/// One line about the task, written by a model at the person's wish. What the
+/// model read to write it is not passed on.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct Summary {
+    pub agent: Agent,
+    pub session: String,
+    /// When the model was asked.
+    pub at: u64,
+    pub line: String,
 }
 
 const ERROR_PIPE_BUSY: i32 = 231;

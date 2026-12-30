@@ -42,6 +42,17 @@ agent hook -> agent-presence.exe hook -> named pipe -> agent-presence.exe helper
 - **Tokens** are what the session has used so far, its subagents included for Claude Code. Text the model re-reads from its cache is left out, because it would dwarf everything else.
 - The counts come from the record each agent keeps of its own session. No hook carries them. Claude Code's record does not say how much of a limit is used, so limits are not shown.
 
+## Smart summary
+
+Off by default. It replaces the first line's activity with a few words about the whole task: `🔐 Fixing the login page in my-project`. The badge still says which step it is.
+
+- **Where it runs.** `plugin/hooks/summary.ts` is a hooks module, so it runs inside Claude Code and calls the model with the session's own sign-in. That is the documented way for a plugin to use someone's plan. The program itself never signs in to anything and never sees a prompt.
+- **What the model reads:** the last two prompts, because "go on" means nothing alone, and Claude's own descriptions of its last eight steps. No replies, commands or files.
+- **When it asks:** five seconds after a prompt, then at most once a minute while there are new steps. Not without a Claude plan, and not past 90% of a limit, so it can never cost extra.
+- **Before that,** `agent-presence.exe summary wanted` says whether anyone would see the result: sharing on, not paused, and the project neither renamed, private nor excluded.
+- **Before the card,** `checked_summary` in `crates/core` drops a line that is not three to ten plain words starting with a verb in -ing, with at most one emoji before and one after. A line without an emoji gets ✨. Discord documents no formatting for card text, so markdown is not used. The model is told these rules too and sometimes breaks them. The card then shows its usual text.
+- **It ends** with the next prompt, which may be about something else. Waiting for you, finishing and errors always show their own text.
+
 ## Display modes
 
 | Mode | Behaviour |
@@ -109,10 +120,10 @@ Commands are sorted into these groups inside the hook. The command text itself i
 
 ## Privacy
 
-- **Never leaves the hook:** prompt text, replies, tool output, command text, email address, full paths. The one exception is where the agent keeps its session record. The helper gets that path to count tokens, and it goes no further.
+- **Never leaves the hook** (the smart summary, which has its own section, reads prompts in Claude Code itself): prompt text, replies, tool output, command text, email address, full paths. The one exception is where the agent keeps its session record. The helper gets that path to count tokens, and it goes no further.
 - **Session records** also hold prompts and replies. The helper takes only the counts out of them, and does not open them while "Tokens used" is off.
 - **On by default, each with its own switch:** model, project folder, subagents, tokens, timer.
-- **Off by default:** session title, branch, file name, connector name.
+- **Off by default:** smart summary, session title, branch, file name, connector name.
 - **Per project:** show; rename (also drops title, branch and file, which often repeat the real name); private (agent and activity only); or exclude (never shown or counted).
 - If any project is restricted, a session whose project is unknown is treated as private.
 - **Off until you turn it on:** nothing reaches Discord until "Show on Discord" is switched on in the settings.
@@ -146,6 +157,7 @@ Session titles are usually written from your prompts, so a title can hint at wha
 ## Checking it works
 
 - `cargo test --workspace` feeds scrubbed hook events through the core, puts marker text in every private field and fails if any reaches the helper, and runs the real program: hooks start exactly one helper, and it can be stopped.
+- `claude plugin test plugin` checks when a summary is asked for, and what the model gets to read.
 - `node crates/presence/tests/whole.mjs <agent-presence.exe>` runs everything against a pretend Discord and clicks through the settings page.
 - Try the plugin alone: `claude --plugin-dir ./plugin`.
 

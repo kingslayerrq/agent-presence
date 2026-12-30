@@ -139,6 +139,28 @@ impl Behaviour {
         }
     }
 
+    /// The agent is busy with what you asked for, so a description of the whole
+    /// task can stand in for this one step.
+    pub fn is_work(self) -> bool {
+        matches!(
+            self,
+            Behaviour::Thinking
+                | Behaviour::Editing
+                | Behaviour::ReadingFile
+                | Behaviour::Searching
+                | Behaviour::RunningCommand
+                | Behaviour::Testing
+                | Behaviour::Building
+                | Behaviour::Installing
+                | Behaviour::Committing
+                | Behaviour::Pushing
+                | Behaviour::OpeningPullRequest
+                | Behaviour::Researching
+                | Behaviour::UsingConnector
+                | Behaviour::Delegating
+        )
+    }
+
     /// The agent has stopped and cannot go on until you respond.
     pub fn waits_for_you(self) -> bool {
         matches!(

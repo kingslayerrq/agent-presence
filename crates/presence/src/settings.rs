@@ -27,10 +27,20 @@ pub fn folder() -> PathBuf {
 
 /// Every hook asks this, so it changes nothing, even if the file is broken.
 pub fn shows_titles(folder: &Path) -> bool {
-    fs::read_to_string(folder.join("settings.json"))
-        .ok()
-        .and_then(|text| serde_json::from_str::<Settings>(&text).ok())
-        .is_some_and(|settings| settings.card.show.title)
+    glance(folder).is_some_and(|settings| settings.card.show.title)
+}
+
+/// Whether a summary of the work in this project would be seen by anyone.
+/// Only then may a model be asked for one.
+pub fn wants_summary(folder: &Path, project: Option<&str>, now: u64) -> bool {
+    glance(folder).is_some_and(|settings| {
+        settings.share && now >= settings.paused_until && settings.card.summarizes(project)
+    })
+}
+
+fn glance(folder: &Path) -> Option<Settings> {
+    let text = fs::read_to_string(folder.join("settings.json")).ok()?;
+    serde_json::from_str(&text).ok()
 }
 
 impl Settings {
@@ -109,6 +119,42 @@ mod tests {
         settings.save(&folder).unwrap();
         settings.save(&folder).unwrap();
         assert_eq!(Settings::load(&folder), Some(settings));
+        fs::remove_dir_all(folder).unwrap();
+    }
+
+    #[test]
+    fn a_summary_is_wanted_only_when_it_would_be_seen() {
+        let folder = folder("summary");
+        let wanted = |project| wants_summary(&folder, Some(project), 1_000);
+        assert!(!wanted("app"), "no settings yet");
+        let mut settings = Settings {
+            share: true,
+            ..Settings::default()
+        };
+        settings.save(&folder).unwrap();
+        assert!(!wanted("app"), "off until it is switched on");
+        settings.card.summary = true;
+        for (name, rule) in [
+            ("hidden", ProjectRule::Private),
+            ("renamed", ProjectRule::Rename("Side project".into())),
+            ("never", ProjectRule::Exclude),
+        ] {
+            settings.card.projects.insert(name.into(), rule);
+        }
+        settings.save(&folder).unwrap();
+        assert!(wanted("app"));
+        assert!(!wanted("hidden") && !wanted("renamed") && !wanted("never"));
+        assert!(
+            !wants_summary(&folder, None, 1_000),
+            "it could be any of them"
+        );
+        settings.paused_until = 2_000;
+        settings.save(&folder).unwrap();
+        assert!(!wanted("app"), "paused");
+        settings.paused_until = 0;
+        settings.share = false;
+        settings.save(&folder).unwrap();
+        assert!(!wanted("app"), "nothing goes to Discord");
         fs::remove_dir_all(folder).unwrap();
     }
 

@@ -6,6 +6,7 @@ use presence_core::{Agent, Context, Event, EventKind};
 use presence_link::News;
 
 use crate::payload::Payload;
+use crate::place::Place;
 use crate::translate::translate;
 use crate::{agent_named, place, title};
 
@@ -43,11 +44,10 @@ fn context(agent: Agent, payload: &Payload, kind: &EventKind, titles: bool) -> C
     if payload.agent_id.is_some() || *kind == EventKind::SessionEnded {
         return Context::default();
     }
-    let home = env::home_dir();
     let opened = env::var_os("CLAUDE_PROJECT_DIR").map(PathBuf::from);
     let place = payload.cwd.as_deref().map(|cwd| {
         let opened = opened.as_deref().filter(|_| agent == Agent::Claude);
-        place::find(Path::new(cwd), opened, home.as_deref())
+        find_place(Path::new(cwd), opened)
     });
     let place = place.unwrap_or_default();
     Context {
@@ -56,6 +56,11 @@ fn context(agent: Agent, payload: &Payload, kind: &EventKind, titles: bool) -> C
         title: titles.then(|| session_title(payload)).flatten(),
         branch: place.branch,
     }
+}
+
+/// Where a session is at work. `opened` is the folder it was opened in.
+pub fn find_place(cwd: &Path, opened: Option<&Path>) -> Place {
+    place::find(cwd, opened, env::home_dir().as_deref())
 }
 
 fn session_title(payload: &Payload) -> Option<String> {

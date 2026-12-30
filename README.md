@@ -29,13 +29,15 @@ Open the settings with `/agent-presence:settings`. There you can:
 - reword or switch off every message, and change the pictures
 - rename a project, hide its details, or never show it
 - let your sessions take turns on the card
+- switch on **Smart summary**, which describes the whole task instead of each step, with an emoji that suits it: "🔐 Fixing the login page"
 - pause the card
 
 ## Privacy
 
 Anyone who can see your Discord activity can read the card.
 
-- **Never sent anywhere:** your prompts, the agent's replies, commands, and the contents of files. The hook drops them before anything else sees the event.
+- **Never on the card, and never given to the program:** your prompts, the agent's replies, commands, and the contents of files. The hook drops them before anything else sees the event.
+- **Smart summary is off by default, because it is much more likely to reveal what you asked for.** While it is on, your last two prompts and Claude's short notes on its steps go to Claude Haiku, through the Claude Code session you are already in. It writes a few words, and those go on the card. It is told to leave out names and anything private, and lines with digits, links or file names are dropped, but it can still give away what you are working on. Projects that you rename, hide or exclude are left out.
 - **Typing** is noticed from the time of your last key press, never which key. **Dictating and talking** are noticed from which app has the microphone open. No audio is heard or recorded.
 - **Token counts** come from the session records your agent keeps on your computer. Those also hold your prompts, so only the numbers are kept. Switch off "Tokens used" and the records are not opened for counting.
 - **Session titles** come from the same records, which are opened for them only if you switch titles on. A title often repeats what you asked, so think before you do.
@@ -45,6 +47,7 @@ More in [PRIVACY.md](PRIVACY.md).
 
 ## Known limits
 
+- Smart summary needs a Claude plan and Claude Code 2.1.287 or later. It uses a little of your plan, at most one short request a minute, and stops at 90% of any limit. With an API key it stays off, so it never costs extra.
 - When you approve a permission, no hook says so. The card shows "Reviewing a permission" until that tool finishes.
 - Typing in an ordinary chat in the same app counts for the coding session you prompted last.
 - Dictating and talking have not been confirmed in the real apps yet.
@@ -69,6 +72,7 @@ The plugin carries its program in `plugin/program`, because Claude Code installs
 ```
 cargo test --workspace
 cargo build --release -p agent-presence
+claude plugin test plugin
 node crates/presence/tests/whole.mjs target/release/agent-presence.exe
 ```
 

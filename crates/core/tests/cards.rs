@@ -464,3 +464,75 @@ fn text_always_fits_discord() {
     world.config.lines.details = "x".into();
     assert_eq!(world.card(2).details, None, "one character is rejected");
 }
+
+#[test]
+fn a_summary_shows_only_when_switched_on_and_only_for_the_work_itself() {
+    let mut world = World::new();
+    world.open(Agent::Claude, "app", 1_000);
+    world
+        .sessions
+        .set_summary(Agent::Claude, "app", 2_000, "🔐 Fixing the login page");
+    let details = |world: &World, now| {
+        let card = card(&world.sessions, &world.signals, &world.config, now).unwrap();
+        card.details.unwrap()
+    };
+    assert_eq!(details(&world, 3_000), "🧠 Thinking in app");
+
+    world.config.summary = true;
+    assert_eq!(details(&world, 3_000), "🔐 Fixing the login page in app");
+    for rule in [ProjectRule::Private, ProjectRule::Rename("Side".into())] {
+        world.config.projects.insert("app".into(), rule);
+        assert!(!details(&world, 3_000).contains("login"));
+    }
+    world.config.projects.clear();
+
+    let asks = EventKind::ToolStarted(Behaviour::Answering.into());
+    world.send(Agent::Claude, "app", 4_000, asks);
+    assert!(
+        !details(&world, 5_000).contains("login"),
+        "it waits for you"
+    );
+    world.send(Agent::Claude, "app", 6_000, EventKind::TurnFinished);
+    assert!(
+        !details(&world, 7_000).contains("login"),
+        "the work is over"
+    );
+}
+
+#[test]
+fn a_new_prompt_ends_the_summary_of_the_one_before() {
+    let mut world = World::new();
+    world.config.summary = true;
+    world.open(Agent::Claude, "app", 1_000);
+    let mut says = |at: u64, prompt: bool, line: Option<(u64, &str)>| {
+        if prompt {
+            world.send(Agent::Claude, "app", at, EventKind::PromptSubmitted);
+        }
+        if let Some((asked, line)) = line {
+            world
+                .sessions
+                .set_summary(Agent::Claude, "app", asked, line);
+        }
+        let card = card(&world.sessions, &world.signals, &world.config, at + 1).unwrap();
+        card.details.unwrap()
+    };
+    let first = "🔐 Fixing the login page in app";
+    assert_eq!(
+        says(2_000, false, Some((2_000, "🔐 Fixing the login page"))),
+        first
+    );
+    assert_eq!(says(3_000, true, None), "🧠 Thinking in app");
+    let late = Some((2_500, "Polishing the login page"));
+    assert_eq!(
+        says(4_000, false, late),
+        "🧠 Thinking in app",
+        "asked before the prompt"
+    );
+    let fresh = Some((4_500, "Writing the release notes"));
+    assert_eq!(
+        says(5_000, false, fresh),
+        "✨ Writing the release notes in app"
+    );
+    let broken = Some((5_500, "See C:\\work\\app"));
+    assert_eq!(says(6_000, false, broken), "🧠 Thinking in app");
+}

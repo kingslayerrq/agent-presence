@@ -12,6 +12,9 @@ use crate::{Activity, Agent, Behaviour, Context};
 pub struct Config {
     pub mode: Mode,
     pub show: Show,
+    /// Lets a model describe the work in a few words, instead of the fixed
+    /// texts. It reads prompts to do that, so each person decides.
+    pub summary: bool,
     pub lines: Lines,
     /// Keyed by project folder name, in any letter case.
     pub projects: BTreeMap<String, ProjectRule>,
@@ -45,6 +48,7 @@ impl Default for Config {
         Config {
             mode: Mode::default(),
             show: Show::default(),
+            summary: false,
             lines: Lines::default(),
             projects: BTreeMap::new(),
             behaviours: BTreeMap::new(),
@@ -154,6 +158,11 @@ impl Default for BehaviourRule {
 }
 
 impl Config {
+    /// Whether the work in this project may be described by a model at all.
+    pub fn summarizes(&self, project: Option<&str>) -> bool {
+        self.summary && self.rule(project) == ProjectRule::Show
+    }
+
     pub(crate) fn enabled(&self, behaviour: Behaviour) -> bool {
         self.behaviours.get(&behaviour).is_none_or(|r| r.enabled)
     }
@@ -208,6 +217,7 @@ impl Config {
             branch: when(self.show.branch && details, &context.branch),
             file: self.show.file && details,
             connector: self.show.connector && details,
+            summary: self.summary && details,
         })
     }
 }
@@ -220,6 +230,7 @@ pub(crate) struct Allowed {
     pub branch: Option<String>,
     file: bool,
     connector: bool,
+    pub summary: bool,
 }
 
 impl Allowed {

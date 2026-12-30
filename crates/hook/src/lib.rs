@@ -6,7 +6,7 @@ pub mod place;
 pub mod title;
 pub mod translate;
 
-pub use news::read;
+pub use news::{find_place, read};
 
 use presence_core::Agent;
 

@@ -1,4 +1,7 @@
 {
+  "modules": [
+    "./summary.ts"
+  ],
   "hooks": {
     "SessionStart": [
       {

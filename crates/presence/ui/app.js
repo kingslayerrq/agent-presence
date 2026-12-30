@@ -18,6 +18,13 @@ const DETAILS = [
   ["branch", "Git branch"],
   ["connector", "Connector name"],
 ];
+const SUMMARY_WARNING = [
+  "This reads what you type to Claude, and Claude's notes on its steps, so it is much more likely to reveal what you asked for.",
+  "Your words are not shown as you typed them, but anyone who can see your Discord activity can read the summary. " +
+    "To keep a project out of it, hide its details under Projects.",
+  "It uses a little of your Claude plan, never API credits: Claude Haiku writes at most one line a minute, " +
+    "and stops when your plan is nearly used up. It starts with your next prompt.",
+];
 const RULES = [
   ["show", "Show"],
   ["rename", "Show another name"],
@@ -106,6 +113,15 @@ function drawForm(facts) {
     ...DETAILS.map(([id, text, hint]) =>
       make("label", { className: "row" }, name(text, hint), toggle(card.show[id], (on) => (card.show[id] = on))),
     ),
+  );
+  $("summary").replaceChildren(
+    make(
+      "label",
+      { className: "row" },
+      name("Describe the whole task", "“🔐 Fixing the login page” instead of “✏️ Editing”, with an emoji that suits the task"),
+      toggle(card.summary, (on) => (card.summary = on)),
+    ),
+    ...SUMMARY_WARNING.map((text, i) => make("p", { className: i ? "hint" : "hint warning", textContent: text })),
   );
   for (const group of ["yours", "theirs"]) {
     $(group).replaceChildren(...facts[group].map(message));

@@ -83,6 +83,7 @@ async fn help() {
                     }
                     engine.hear(&news.event);
                 }
+                Some(Message::Summary(summary)) => engine.summarize(&summary),
                 Some(Message::OpenSettings) => {
                     needed_at = now();
                     show(page.as_deref());

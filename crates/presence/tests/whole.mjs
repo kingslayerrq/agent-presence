@@ -282,6 +282,34 @@ try {
   claude("SubagentStart", { agent_id: "a1" });
   claude("PreToolUse", { tool_name: "Edit", tool_input: edit });
   await sent("the second line", (c) => c?.state === "👥 1 subagent · 3k tokens");
+
+  const ask = (what, input) => {
+    const run = spawnSync(program, ["summary", what], { env, input: JSON.stringify(input) });
+    assert.equal(run.status, 0);
+    return run.stdout.toString().trim();
+  };
+  const place = { cwd: "C:\\work\\acme", root: "C:\\work\\acme" };
+  const summarize = (line) => ask("show", { session: "s1", at: Date.now(), line });
+  assert.equal(ask("wanted", place), "");
+  summarize("🔐 Fixing the login page");
+  await pause(1500);
+  assert.equal(discord.card.details, "✏️ Editing in acme");
+  assert.match(await page.text("#summary"), /much more likely to reveal what you asked for/);
+  await page.click("#summary input");
+  await sent("the summary", (c) => c?.details === "🔐 Fixing the login page in acme");
+  assert.match(discord.card.assets.small_text, /Editing/);
+  await until("the answer changes", () => ask("wanted", place) === "yes");
+  await page.scrollTo("#summary");
+  await page.picture("summary");
+  summarize("Sending C:\\work\\SECRET to someone");
+  await sent("the usual text", (c) => c?.details === "✏️ Editing in acme");
+  summarize("🔐 Fixing the login page");
+  await sent("the summary again", (c) => c?.details === "🔐 Fixing the login page in acme");
+  await page.click("#summary input");
+  await sent("the usual text again", (c) => c?.details === "✏️ Editing in acme");
+  await until("no more summaries wanted", () => ask("wanted", place) === "");
+  step("a summary shows only while it is switched on, and a bad one never does");
+
   await page.scrollTo("#show");
   await page.click("#show label:nth-child(4) input");
   await sent("no tokens", (c) => c?.state === "👥 1 subagent");

@@ -1,10 +1,12 @@
-//! One small program with three jobs.
+//! One small program with a few jobs.
 //!
 //! `hook <agent>` runs each time an agent does something. It must never slow
 //! the agent down or fail in a way the agent notices, so it always ends
 //! quietly and on time. `helper` is started by the hook, stays in the
 //! background while agents run, and keeps the Discord card up to date.
-//! `settings` opens the settings page, and `quit` stops the helper.
+//! `settings` opens the settings page, and `quit` stops the helper. The part of
+//! the plugin that asks a model for summaries uses `summary wanted`, which
+//! answers yes or no, and `summary show`.
 #![windows_subsystem = "windows"]
 
 mod engine;
@@ -15,12 +17,15 @@ mod page;
 mod settings;
 mod tokens;
 
+use std::path::PathBuf;
 use std::sync::mpsc;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use std::{env, io, thread};
 
-use presence_core::EventKind;
-use presence_link::{Message, pipe_name, send};
+use presence_core::{Agent, EventKind};
+use presence_link::{Message, Summary, pipe_name, send};
+use serde::Deserialize;
+use serde::de::DeserializeOwned;
 
 /// Agents allow the last hooks of a session very little time.
 const HOOK_LIMIT: Duration = Duration::from_millis(800);
@@ -35,6 +40,23 @@ fn main() {
     match words.iter().map(String::as_str).collect::<Vec<_>>()[..] {
         ["hook", agent] => hook(agent.to_owned(), at),
         ["helper"] => helper::run(),
+        ["summary", "wanted"] => {
+            if wants_summary(at) {
+                println!("yes");
+            }
+        }
+        ["summary", "show"] => {
+            if let Some(Line { session, at, line }) = asked() {
+                let agent = Agent::Claude;
+                let summary = Summary {
+                    agent,
+                    session,
+                    at,
+                    line,
+                };
+                deliver(&Message::Summary(summary), false);
+            }
+        }
         ["settings"] => {
             deliver(&Message::OpenSettings, true);
         }
@@ -43,6 +65,31 @@ fn main() {
         }
         _ => {}
     }
+}
+
+#[derive(Deserialize)]
+struct Workplace {
+    /// Where the session is now, and where it was opened.
+    cwd: PathBuf,
+    root: PathBuf,
+}
+
+#[derive(Deserialize)]
+struct Line {
+    session: String,
+    at: u64,
+    line: String,
+}
+
+fn asked<T: DeserializeOwned>() -> Option<T> {
+    serde_json::from_reader(io::stdin().lock()).ok()
+}
+
+fn wants_summary(now: u64) -> bool {
+    asked().is_some_and(|Workplace { cwd, root }| {
+        let place = presence_hook::find_place(&cwd, Some(&root));
+        settings::wants_summary(&settings::folder(), place.project.as_deref(), now)
+    })
 }
 
 fn hook(agent: String, at: u64) {

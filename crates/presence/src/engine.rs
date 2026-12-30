@@ -6,6 +6,7 @@ use presence_core::{
     Agent, Behaviour, Card, Context, Event, EventKind, Sessions, Signals, card, classify_tool,
 };
 use presence_discord::{APPLICATION, Status, Wanted, activity};
+use presence_link::Summary;
 use serde::Serialize;
 use tokio::sync::watch;
 
@@ -127,6 +128,11 @@ impl Engine {
         self.known().sessions.set_tokens(agent, session, tokens);
     }
 
+    pub fn summarize(&self, news: &Summary) {
+        let sessions = &mut self.known().sessions;
+        sessions.set_summary(news.agent, &news.session, news.at, &news.line);
+    }
+
     /// Whether any session that has not ended said something since then.
     pub fn heard_since(&self, time: u64) -> bool {
         let known = self.known();
@@ -227,6 +233,8 @@ impl Known {
             context: Context::default(),
         });
         sessions.set_tokens(Agent::Claude, "example", 48_000);
+        let line = "🔐 Fixing the login page";
+        sessions.set_summary(Agent::Claude, "example", started, line);
         let front = Signals {
             active: Some(Agent::Claude),
             ..Signals::default()

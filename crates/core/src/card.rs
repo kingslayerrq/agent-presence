@@ -189,7 +189,13 @@ fn describe(lead: &Seen, group: &[&Seen], signals: &Signals, config: &Config, no
         .as_ref()
         .map_or("Using {nickname}", |a| config.text(a.behaviour));
     let doing = render(doing, &values);
-    values.set("activity", doing.clone());
+    // The badge still says which step it is.
+    let summary = lead.session.summary().filter(|_| {
+        let working = activity.as_ref().is_some_and(|a| a.behaviour.is_work());
+        lead.allowed.summary && working
+    });
+    let activity_text = summary.map_or_else(|| doing.clone(), str::to_owned);
+    values.set("activity", activity_text);
 
     let juggling = busy >= JUGGLING && config.enabled(Behaviour::Juggling);
     let state = if juggling {
