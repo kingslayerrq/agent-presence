@@ -48,6 +48,25 @@ pub struct Card {
     pub small_text: Option<String>,
     /// Unix time in milliseconds.
     pub started_at: Option<u64>,
+    /// Discord shows it to everyone but the person whose card it is.
+    pub button: Option<Button>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct Button {
+    /// Discord takes up to 32 characters.
+    pub label: String,
+    pub link: String,
+}
+
+impl Button {
+    /// Tells others where the card comes from.
+    pub fn get_your_own() -> Self {
+        Button {
+            label: "Get your own Claude Code status".to_owned(),
+            link: "https://github.com/kingslayerrq/agent-presence".to_owned(),
+        }
+    }
 }
 
 struct Seen<'a> {
@@ -216,6 +235,7 @@ fn describe(lead: &Seen, group: &[&Seen], signals: &Signals, config: &Config, no
         small_image: activity.as_ref().map(|a| a.behaviour.badge()),
         small_text: activity.and_then(|_| clean(&doing)),
         started_at: config.show.timer.then_some(lead.session.started_at),
+        button: config.show.button.then(Button::get_your_own),
     }
 }
 

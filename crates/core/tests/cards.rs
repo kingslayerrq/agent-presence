@@ -14,6 +14,7 @@ const EVERYTHING: Show = Show {
     subagents: true,
     tokens: true,
     timer: true,
+    button: true,
 };
 
 struct World {
@@ -101,6 +102,7 @@ fn one_session_fills_the_whole_card() {
             small_image: Some(Behaviour::Editing.badge()),
             small_text: Some("✏️ Editing main.rs".to_owned()),
             started_at: Some(1_000),
+            button: Some(Button::get_your_own()),
         }
     );
 }
@@ -123,6 +125,7 @@ fn by_default_the_card_says_little_about_the_work() {
     );
     assert_eq!(card.large_text.as_deref(), Some("Claude Code"));
     assert_eq!(card.small_text.as_deref(), Some("✏️ Editing"));
+    assert_eq!(card.button, None);
 
     let mut call = Activity::from(Behaviour::UsingConnector);
     call.connector = Some("Secret".to_owned());
@@ -535,4 +538,11 @@ fn a_new_prompt_ends_the_summary_of_the_one_before() {
     );
     let broken = Some((5_500, "See C:\\work\\app"));
     assert_eq!(says(6_000, false, broken), "🧠 Thinking in app");
+}
+
+#[test]
+fn discord_takes_the_button() {
+    let button = Button::get_your_own();
+    assert!(button.label.encode_utf16().count() <= 32);
+    assert!(button.link.starts_with("https://") && button.link.len() <= 512);
 }

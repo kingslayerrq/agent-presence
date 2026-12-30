@@ -14,7 +14,7 @@ mod template;
 
 pub use agent::Agent;
 pub use behaviour::Behaviour;
-pub use card::{Card, Signals, Voice, card};
+pub use card::{Button, Card, Signals, Voice, card};
 pub use classify::{classify_command, classify_tool};
 pub use config::{BehaviourRule, Config, Lines, Mode, ProjectRule, Show};
 pub use event::{Activity, Context, Event, EventKind, last_part};

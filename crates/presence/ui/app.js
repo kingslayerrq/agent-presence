@@ -17,6 +17,11 @@ const DETAILS = [
   ["file", "File name"],
   ["branch", "Git branch"],
   ["connector", "Connector name"],
+  [
+    "button",
+    "“Get your own” button",
+    "Leads other people to this plugin. Discord does not show you the button on your own card",
+  ],
 ];
 const SUMMARY_WARNING = [
   "This reads what you type to Claude, and Claude's notes on its steps, so it is much more likely to reveal what you asked for.",
@@ -228,6 +233,9 @@ function drawView() {
   setPicture($("small"), card.small_image);
   $("large").title = card.large_text ?? "";
   $("small").title = card.small_text ?? "";
+  $("button").hidden = !card.button;
+  $("button").textContent = card.button?.label ?? "";
+  if (card.button) $("button").href = card.button.link;
   $("share").checked = view.settings.share;
   $("status").textContent = STATES[view.state.kind]();
   $("status").dataset.kind = view.state.kind;

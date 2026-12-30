@@ -29,6 +29,7 @@ Open the settings with `/agent-presence:settings`. There you can:
 - reword or switch off every message, and change the pictures
 - rename a project, hide its details, or never show it
 - let your sessions take turns on the card
+- add a button that leads other people to this plugin (off by default)
 - switch on **Smart summary**, which describes the whole task instead of each step, with an emoji that suits it: "🔐 Fixing the login page"
 - pause the card
 

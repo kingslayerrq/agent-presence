@@ -23,6 +23,10 @@ pub fn activity(card: &Card) -> Value {
     if let Some(start) = card.started_at {
         activity.insert("timestamps".into(), json!({ "start": start }));
     }
+    if let Some(button) = &card.button {
+        let button = json!({ "label": button.label, "url": button.link });
+        activity.insert("buttons".into(), json!([button]));
+    }
     Value::Object(activity)
 }
 

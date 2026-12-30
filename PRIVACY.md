@@ -13,7 +13,7 @@ Nothing, until you turn on **Show on Discord** in the settings page. From then o
 | Model | Git branch | Commands |
 | Number of subagents | Connector name | The contents of files |
 | Tokens used | Smart summary of the task | |
-| Timer | | |
+| Timer | A button with a link to this project | |
 
 You can switch off each detail, rename or hide a project, pause the card, or turn it off.
 

@@ -84,6 +84,8 @@ pub struct Show {
     pub subagents: bool,
     pub tokens: bool,
     pub timer: bool,
+    /// A button under the card with a link to this project.
+    pub button: bool,
 }
 
 impl Default for Show {
@@ -99,6 +101,8 @@ impl Default for Show {
             subagents: true,
             tokens: true,
             timer: true,
+            // It advertises, so it is up to each person.
+            button: false,
         }
     }
 }

@@ -315,6 +315,19 @@ try {
   await sent("no tokens", (c) => c?.state === "👥 1 subagent");
   step("tokens and subagents show, and can be switched off");
 
+  assert.equal(discord.card.buttons, undefined);
+  await page.click("#show label:last-child input");
+  const button = { label: "Get your own Claude Code status", url: "https://github.com/kingslayerrq/agent-presence" };
+  const [shown] = (await sent("the button", (c) => c?.buttons && c)) && discord.card.buttons;
+  assert.deepEqual(shown, button);
+  await until("the preview", async () => (await page.text("#button")) === button.label);
+  assert.equal(await page.run(`document.querySelector("#button").href`), button.url);
+  await page.scrollTo("#show label:nth-last-child(3)");
+  await page.picture("button");
+  await page.click("#show label:last-child input");
+  await sent("no button", (c) => c && !c.buttons);
+  step("the button shows only while it is switched on");
+
   const origin = new URL(address).origin;
   for (const headers of [{}, { Authorization: "guess" }]) {
     assert.equal((await fetch(`${origin}/view`, { headers })).status, 403);

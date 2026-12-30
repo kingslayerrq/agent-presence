@@ -75,6 +75,19 @@ div + h2, details h2 { margin-top: 24px; }
 .words p:empty { display: none; }
 #name { font-size: 14px; font-weight: 600; }
 #timer { color: #6fd195; font-variant-numeric: tabular-nums; }
+#button {
+  grid-column: 1 / -1;
+  margin-top: 6px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: #404249;
+  color: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+}
+#button:hover { background: #4e5058; }
 
 .row {
   display: flex;

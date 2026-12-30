@@ -2,7 +2,7 @@
 
 use std::time::Duration;
 
-use presence_core::{Agent, Card};
+use presence_core::{Agent, Button, Card};
 use presence_discord::{Connection, Pace, Problem, Status, Wanted, activity, keep};
 use serde_json::{Value, json};
 use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -69,6 +69,7 @@ fn card() -> Card {
         small_image: Some("editing".into()),
         small_text: None,
         started_at: Some(1_800_000_000_000),
+        button: Some(Button::get_your_own()),
     }
 }
 
@@ -88,6 +89,10 @@ async fn a_card_is_shown_and_cleared() {
             "status_display_type": 2,
             "assets": { "large_image": "claude", "small_image": "editing" },
             "timestamps": { "start": 1_800_000_000_000_u64 },
+            "buttons": [{
+                "label": "Get your own Claude Code status",
+                "url": "https://github.com/kingslayerrq/agent-presence",
+            }],
         });
         assert_eq!(activity, &expected);
 

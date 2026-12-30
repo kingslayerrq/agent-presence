@@ -6,7 +6,7 @@
 
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-use presence_core::{Agent, Behaviour, Card};
+use presence_core::{Agent, Behaviour, Button, Card};
 use presence_discord::{APPLICATION, Connection, DISCORD_PIPE, activity};
 
 const SHOWN_FOR: Duration = Duration::from_secs(60);
@@ -26,6 +26,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         small_image: Some(Behaviour::Editing.badge()),
         small_text: Some("Editing".into()),
         started_at: Some(now),
+        button: Some(Button::get_your_own()),
     };
     let wanted = activity(&card);
     println!("Card:\n{wanted:#}\n");

@@ -42,6 +42,10 @@ agent hook -> agent-presence.exe hook -> named pipe -> agent-presence.exe helper
 - **Tokens** are what the session has used so far, its subagents included for Claude Code. Text the model re-reads from its cache is left out, because it would dwarf everything else.
 - The counts come from the record each agent keeps of its own session. No hook carries them. Claude Code's record does not say how much of a limit is used, so limits are not shown.
 
+## The button
+
+Off by default, because it advertises: `Get your own Claude Code status`, with a link to this repository. The README has the picture and the install steps, and never goes out of date. Discord shows a card's buttons to everyone but its owner, so the settings page's preview is the only place where the owner sees it.
+
 ## Smart summary
 
 Off by default. It replaces the first line's activity with a few words about the whole task: `🔐 Fixing the login page in my-project`. The badge still says which step it is.
